@@ -1,0 +1,232 @@
+# discjockey overhaul: proposal
+
+Status: **draft for review**. Nothing in the repo has changed. This file is untracked.
+
+---
+
+## 1. What's there today
+
+### Transcode: isolated already, so we keep it that way
+
+`discjockey/transcode.py` is **fully self-contained**. It has its own argparse, uses only the stdlib, and imports nothing from `config.py`, `platform.py` or any other module in the package. Its one link to the rest of the codebase is the `transcode` branch in `dj.py`, which lazy-imports it.
+
+So protecting transcode is easy. **The proposal never edits `transcode.py`**, and `dj transcode …` keeps behaving exactly as it does now. Section 7 covers how we guard that.
+
+### Rip and related commands: what I found
+
+Beyond the problems you listed, reading the code turned up these:
+
+| # | Problem | Where | Effect |
+|---|---|---|---|
+| 1 | `write_playlists` calls `os.makedirs(album_path)` unconditionally | `rip.py` | Re-running a rip fails if the album dir exists. That's why you have to delete it by hand or pass `-d` |
+| 2 | flac won't overwrite an existing output file | `rip.py` | Resuming a partly ripped disc fails on the first track that already exists |
+| 3 | With `-d N`, `linear_num` restarts at 1 | `rip_and_encode` | **TRACKNUMBER tags are wrong** on resumed rips (a later `rename` hides this) |
+| 4 | The cleanup handler calls `os.remove(output_file)` on the SMB mount | `rip_and_encode` | When the network drops, the cleanup fails too and **hides the original error** |
+| 5 | cdparanoia exits 0 even after skipping unreadable sectors (unless `-X`) | `rip_and_encode` | Unrecoverable errors are **silent**, as you've seen. Only the scrollback shows them |
+| 6 | `rename` rewrites the playlists *before* renaming any files, then renames and retags one file at a time | `rip.py` | A failure partway leaves a mix of old and new names, and playlists that point at files that don't exist |
+| 7 | `rename` raises if a new name equals some other file's *old* name | `rename_files` | Renumbering (e.g. inserting a set that shifts `03 X` to `04 X`) can't be done in one go |
+| 8 | `config.py` parses `sys.argv` and reads `~/.djrc` **at import time** | `config.py`, `platform.py` | That's where the "load_eagerly_initialized_modules" hack comes from. Every command gets the rip flags |
+| 9 | `fit.intake` calls `ident.ident(exit_on_fail=False)`, but `ident()` takes no arguments | `fit.py` | `dj intake` is **broken** (TypeError) |
+| 10 | `register.py` refers to `config.gracenote_client`, which doesn't exist, and runs at import | `register.py` | Dead code (Gracenote) |
+| 11 | `pmset.py` needs `pyobjc`, which isn't in the dependencies | `pmset.py` | On a clean uv install, Mac rips would hit an ImportError |
+| 12 | Tool paths are hardcoded to `/usr/local/bin/...` on Mac | `platform.py` | Wrong on Apple Silicon Homebrew (`/opt/homebrew`) |
+| 13 | Disc detection uses `cd-discid` (a subprocess), but ident uses libdiscid (python `discid`) | `platform.py`, `ident.py` | Two mechanisms for one job |
+| 14 | A multi-disc `ident` appends to the catalog disc by disc | `ident.py` | A failure on disc 2 leaves a partial catalog, and the next run refuses with "Already exists" |
+| 15 | Support code for Windows, Cygwin and WSL, plus the `rip_bin`/`scratch` hook for an external ripper | `platform.py`, `config.py` | Probably unused. **Question for you** |
+
+Your open issues line up with this: #2 (store TOC in catalog), #4 (fail fast on the wrong disc), #6 (retry if the catalog or album exists) and #3 (less chatty status) are all covered below.
+
+---
+
+## 2. Rewrite or refactor? Recommendation: **a clean reimplementation, in Python, in this repo**
+
+**A clean rewrite**, because the problems are in the architecture: import-time config, a pipeline that writes straight to the network destination, and no persistent state. The rip side is only about 900 lines, and it's the architecture that needs to change, not the details. The few parts that are good get ported deliberately, with tests proving the port matches the original. The main one is the **catalog parser and filename generator**, which has to stay byte-for-byte compatible with 20 years of albums.
+
+**Python** because:
+- The work is orchestration: subprocesses, file state, a network API, terminal UI. Python does all of that well, and the speed-critical parts (ripping, encoding) run in external tools anyway.
+- You know it, transcode stays in Python, and uv already handles the environment.
+- The ecosystem fits: `discid`/libdiscid, `musicbrainzngs`, `mutagen` (tags in pure Python, so no metaflac), `rich` (progress display).
+- Rust or Go's main draw would be shipping a single binary. We still depend on cdparanoia, flac and libdiscid either way, so that benefit mostly disappears. Two languages in one small personal repo would cost more than they gain.
+
+**Existing rippers** (whipper, cyanrip, XLD, abcde): I looked at building on one. whipper is Linux-only, XLD is Mac-only, and none of them speak your catalog format or naming scheme. The resume and publish logic below would have to be written either way, and that's the hard part. I recommend our own orchestration with a **pluggable engine** (cdparanoia, or libcdio's maintained `cd-paranoia` fork, which has the same CLI including `-e`).
+
+**libparanoia versus `cdparanoia -e`:** I recommend `-e`. Binding the C library through ctypes or cffi on two operating systems is fragile. `-e` gives us a stable, line-oriented stream of every paranoia callback (`##: <code> [<name>] @ <sector>`), including **read, verify, jitter, correction, scratch, skip, drift and read error**. From that we get a live progress bar, counts per track, and above all reliable detection of skipped sectors. libparanoia would give the same information with much more risk.
+
+---
+
+## 3. Core architecture: stage locally, publish atomically
+
+The main design change is to **separate ripping from naming and from the network**:
+
+```
+ CD ──► [RIP] ──► local staging (keyed by disc ID) ──► [PUBLISH] ──► music dir (SMB)
+                    ~/.local/share/discjockey/              uses the catalog
+                    staging/<discid>/                        for names and tags
+                      disc.json   (TOC, per-track results)
+                      01.flac 02.flac …
+```
+
+### Rip (talks to the drive, never to the network)
+- Each track: `cdparanoia -e` writes a WAV to local scratch, then `flac --verify` encodes it to `NN.flac.partial`, which is renamed to `NN.flac` with fsync. The result goes into `disc.json`: ok, or suspect (skips, read errors), with the counts.
+- **Resume is automatic.** A track counts as done when `NN.flac` exists and `disc.json` says so. Ctrl-C, a reboot or a crash loses at most the current track's partial file. No `-d` flag.
+- **Ctrl-C** is handled: cdparanoia is killed, the partial file discarded, and you get a clear "paused at disc 2, track 7, run `dj rip <album>` to continue" message.
+- **Sleep is prevented** with `caffeinate -i -w <pid>` (Mac) and `systemd-inhibit` (Linux). No pyobjc.
+- **Wrong disc detection (#4):** the inserted disc's TOC/discid is checked against what the catalog expects *before anything is written*. The disc ID is recorded once a disc has been seen. With the optional catalog `~discid` directive (phase 4) the tool can even say "this is disc 3, I need disc 2".
+- **Unrecoverable errors are reported loudly:** an end-of-disc summary table, suspect tracks in red, a log saved to disk (`dj status` shows it later), and a **non-zero exit code**. A retry policy is configurable, for example re-rip a suspect track up to N times before marking it bad; `dj rip --retry-suspect` re-rips only those tracks.
+
+### Publish (talks to the network, never to the drive)
+- Builds a full **plan** from the catalog: each staged track maps to a destination filename and tags, plus the playlists. Everything is validated *before* any write: track counts, name collisions, catalog parse errors.
+- Each track is tagged in staging (mutagen), copied to `dest/.<name>.partial`, fsynced, then renamed to its final name. Playlists are written last, also via temp file and rename.
+- **Idempotent:** a file that already exists with matching content (size plus a checksum or verify) is skipped. If the network drops, the files are safe in staging. You just run `dj rip <album>` (or `dj publish <album>`) again when it's back, **without the disc**.
+- Staging is cleaned up after a successful publish (kept N days, configurable, so you can re-publish).
+
+### Benefits
+- **Network down during rip:** ripping carries on locally; publishing retries later. No manual cleanup.
+- **Ctrl-C or reboot:** just run the same command again.
+- **cdparanoia errors:** detected, summarized, recorded, exit code ≠ 0.
+- **A better intake flow:** today `intake` makes you swap discs twice (ident pass, then rip pass). With staging keyed by disc ID, **intake is one pass**: insert disc → identify → rip to staging → eject → next disc. Then the editor opens on the catalog draft, and saving it publishes. A catalog mistake never means re-ripping.
+
+### Rename: transactional
+`rename` uses the same planner, but the source is the files already in the music dir:
+1. **Plan and validate everything** (sorted old names map to new names and tags). `--dry-run` shows a diff.
+2. Write a **journal** (`.discjockey-rename.json` in the album dir) before changing anything.
+3. **Tags first.** Tag changes don't affect sort order, so a half-finished tag pass is harmless and safe to repeat.
+4. **Rename in two steps:** old → `.djtmp-NNN` → new. This handles any renumbering (bug 7), and the journal records how far it got.
+5. Playlists are replaced atomically, and stale ones removed. Then the journal is deleted.
+6. If interrupted, `dj rename <album>` sees the journal and **rolls forward**; `--rollback` restores the old names. Order is never lost, because the journal holds the full mapping.
+
+### Other things transcode won't trip over
+- Dotfiles and `.partial` files in the music dir are already ignored by transcode (it skips names starting with `.`), so the publish and rename temp files are safe. I checked this against `transcode.py`.
+
+---
+
+## 4. Configuration
+
+One clear rule: **CLI flag > environment variable > config file > built-in default**, and nothing is parsed at import time.
+
+- **File:** `~/.config/discjockey/config.toml` (XDG, on both Mac and Linux), overridable with `DJ_CONFIG`. One file per machine, since paths differ between your Mac and your Linux box.
+- **Environment:** `DJ_<SECTION>_<KEY>` (e.g. `DJ_PATHS_MUSIC`). The old `DJRC` is read only by the migration command.
+- **Tools** are found on `PATH` by default (`shutil.which`). No hardcoded `/usr/local/bin`; overrides go under `[tools]`.
+- **`dj config show`** prints the effective value of every setting **and where it came from**. **`dj config migrate`** turns an existing `~/.djrc` into TOML.
+- **CLI:** real subcommands (`dj rip`, `dj rename`, …), each with only its own flags and `--help`. Shell completion (#5) comes cheaply.
+- **transcode keeps its existing flags**, untouched. It's outside this system unless you later decide otherwise.
+
+Sketch:
+
+```toml
+[paths]
+music   = "/Volumes/Music"        # or the existing "host:share:dir" form, if you still use it
+catalog = "~/Catalog"
+staging = "~/.local/share/discjockey/staging"
+
+[drive]
+device = "/dev/cdrom"             # Linux; on Mac it's found automatically
+
+[rip]
+engine = "cdparanoia"             # or "cd-paranoia" (libcdio)
+retry_suspect = 2
+keep_staging_days = 14
+
+[tools]                           # all optional; default is PATH lookup
+cdparanoia = "/opt/homebrew/bin/cdparanoia"
+
+[editor]
+command = "vi"                    # default $VISUAL / $EDITOR
+```
+
+---
+
+## 5. Dependencies
+
+**Recommendation: keep using brew and apt for the native tools.** That is still the standard approach for mature system packages like cdparanoia and flac. On top of that:
+
+- **`dj doctor`** checks every required tool and library (presence, version, a quick functional check such as reading the drive's TOC) and prints the exact `brew install` / `apt install` line for anything missing.
+- A **`Brewfile`** and an **apt package list** checked into the repo (`brew bundle` / `xargs apt install`).
+- **Fewer native dependencies:** **metaflac** is replaced by `mutagen` for rip and rename, **cd-discid** by libdiscid (already used), **drutil-parsing for TOC** goes, and **pyobjc** is replaced by `caffeinate` and `systemd-inhibit`. What remains for rip: `cdparanoia`, `flac`, `libdiscid`, and `eject`/`drutil`/`diskutil` from the OS.
+- Python: `requires-python >= 3.11` (for `tomllib`), managed by uv as now. transcode is stdlib-only and runs fine on 3.11+.
+- Nix or containers would be more reproducible, but they're overkill here and awkward with optical drive access on a Mac. Not recommended.
+
+---
+
+## 6. Testing and mocking (so neither of us needs the drive most of the time)
+
+Three layers:
+
+1. **Fake `cdparanoia` executable** (a small Python script installed in the test PATH). It speaks the real CLI: `-Q` TOC output, the `-e` stderr protocol, WAV output, exit codes. It's driven by a fixture "disc" (TOC plus generated audio) and a **fault script**: skip sectors in track 3, die with a read error in track 5, hang, run slowly. This exercises the real subprocess and parsing code end to end. Its output format will be **based on captures from your actual drives** (see section 8).
+2. **In-process fakes** for the drive (wait, TOC, eject), MusicBrainz (recorded JSON responses, including a 404 and a CD stub), and the destination filesystem. The destination fake can **inject errors** such as EIO, ENOTCONN or "disk vanished" at any point.
+3. **Crash-point sweep tests**, which give the strongest guarantee of idempotence: for rip, publish and rename, inject a failure (exception, SIGINT, network loss) at *every* step k, resume, and assert that the final state is **identical** to an uninterrupted run.
+
+Plus:
+- **Catalog compatibility tests:** the new parser and filename generator are checked against the *old* `make_playlists` on a large set of synthetic catalogs (sets, skips, `~` metadata, multiple discs, unicode, odd characters).
+- **`dj catalog audit` (a new command, also for you to run):** parses **every catalog file** you have with both the old and new parser and reports any difference, then checks each album dir against the filenames its catalog says it should contain. Run once on your real library, this proves the port is safe, and it remains a useful library health check (it also covers part of #1, "detect moved files").
+- **CI:** GitHub Actions on `ubuntu-latest` and `macos-latest`, with flac/vorbis-tools/libdiscid installed.
+
+---
+
+## 7. Protecting transcode
+
+- `transcode.py` stays **byte-identical**. A test pins its SHA-256, so CI fails if anyone, including me, edits it by accident. Changing the hash would be a deliberate, visible act.
+- **A golden test for transcode:** a small fixture music tree (FLAC, Ogg, MP3, m3u, nested dirs, a spurious cache file) is run through `dj transcode` and the resulting cache tree is compared to a golden snapshot: names, link counts, playlist contents, tags. A second run must be a no-op. This guards against changes to `dj.py`, pyproject or the Python version.
+- `dj transcode` dispatch stays a lazy import that passes argv straight through and loads nothing else. I'll also add a `dj-transcode` console script as a stable direct entry point; you don't have to use it.
+- Before we merge, I'd ask how you actually invoke transcode (cron? which machine? which flags?) so the golden test copies that invocation.
+
+---
+
+## 8. Hardware testing: when I'll need you
+
+| When | What | Time |
+|---|---|---|
+| **Phase 0** (early) | Run a capture script I'll write on **both** machines: `cdparanoia --version`, `-Q` TOC, a `-e` rip of one track (to a throwaway file), drive model. If you have a **scratched disc**, capturing a track from it with skips would be very valuable. This makes the fake cdparanoia faithful | ~15 min |
+| End of phase 2 | First real rip into staging on each machine | one disc each |
+| Phase 5 (acceptance) | Real scenarios: unmount or disconnect SMB mid-rip, Ctrl-C mid-track, reboot mid-album, wrong disc, scratched disc, rename interrupted | an evening |
+
+If you'd rather I run things myself, this cloud session can attach to a folder on your Mac or Linux box through Remote Control (with your approval each time). Otherwise I'll hand you scripts and you paste the output back.
+
+---
+
+## 9. Phases
+
+Each phase ends with green CI and a short note from me. You review at whatever granularity you like.
+
+**Phase 0: safety net** (no behavior change)
+- Create the `overhaul` branch; protect `main` (require PRs, no force-push or deletion). Your token has admin, so I can do this through the API once you approve.
+- CI, the transcode hash pin and golden test, catalog compatibility tests written against the *current* code.
+- Hardware capture script.
+
+**Phase 1: foundations**
+- New package layout and CLI skeleton (`dj <subcommand>`), the config system (`config show`, `config migrate`), tool discovery, `dj doctor`.
+- `discjockey/catalog/`: the ported parser and filename generator, proven equivalent; `dj catalog audit`.
+
+**Phase 2: rip engine**
+- Drive abstraction (Linux: ioctl drive status, no cd-discid; Mac: drutil/diskutil), `-e` parser, staging with `disc.json`, live progress (`rich`), suspect detection and summary, retry policy, SIGINT handling, sleep inhibition, fake cdparanoia, crash-point sweep.
+
+**Phase 3: publish and rename**
+- Planner, atomic publish, transactional rename with journal, roll forward and rollback, `dj status`.
+- Port `largo` and `decamp` (Bandcamp import) to the new catalog module.
+
+**Phase 4: ident and intake**
+- MusicBrainz with timeouts and retries, a single-pass `intake`, atomic catalog drafts (no partial multi-disc catalogs; fixes #6).
+- Better fallback for a missing MusicBrainz entry: try **CD-TEXT** (many discs have it), then numbered placeholders.
+- Optional **backward-compatible catalog directive** `~discid <id>` per disc (#2). Your current parser already ignores unknown `~xx value` lines, so old code reads new catalogs fine.
+
+**Phase 5: hardware acceptance and cutover**
+- Real-drive tests on Mac and Linux. With your sign-off, merge to `main` and delete the legacy modules (`config.py`, `platform.py`, `rip.py`, `fit.py`, `ident.py`, `register.py`, `pmset.py`, `sleepless.py`).
+
+**Later or optional**
+- AccurateRip / CTDB verification (strong proof that a rip is bit-perfect).
+- Further catalog format improvements, always backward compatible.
+- Optionally bringing transcode's flags into the shared config, *only* if you want that, and as a thin wrapper that leaves `transcode.py` itself untouched.
+
+---
+
+## 10. Questions for you
+
+1. **Branch:** is `overhaul` OK, and may I protect `main` through the API (require PRs, block force-push and deletion)?
+2. **Platforms:** can I drop Windows, Cygwin and WSL, plus the external-ripper hook (`rip_bin`/`rip_args`/`scratch`, `ps1_eject`)?
+3. **Network paths:** do you still use the `host:share:dir` path form (Mac mount lookup), or is a plain mount path in the config fine?
+4. **Which commands do you actually use?** `beautify`, `catalog`, `ident`, `intake`, `largo`, `decamp`, `sleepless`? Anything unused gets dropped rather than ported.
+5. **Tags:** rename currently runs `metaflac --remove-all-tags`, which wipes everything (ReplayGain etc.) before writing the five standard tags. Keep that, or keep tags we don't manage?
+6. **What did metaflac choke on** in the half-finished rename? (So I can add a test.)
+7. **Transcode invocation:** how and where do you run it (cron? Mac or Linux? flags?), and on which Python?
+8. **Suspect tracks:** after N retries, should the rip stop and refuse to publish the album, or publish it and flag it loudly?
+9. **Local staging space:** about 300–450 MB per disc on local disk. Is that fine on both machines?
