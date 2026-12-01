@@ -1,6 +1,6 @@
 # discjockey overhaul: proposal
 
-Status: **draft for review**. Nothing in the repo has changed. This file is untracked.
+Status: **approved; phase 0 underway on the `overhaul` branch.** Your answers are recorded in section 10.
 
 ---
 
@@ -32,7 +32,7 @@ Beyond the problems you listed, reading the code turned up these:
 | 12 | Tool paths are hardcoded to `/usr/local/bin/...` on Mac | `platform.py` | Wrong on Apple Silicon Homebrew (`/opt/homebrew`) |
 | 13 | Disc detection uses `cd-discid` (a subprocess), but ident uses libdiscid (python `discid`) | `platform.py`, `ident.py` | Two mechanisms for one job |
 | 14 | A multi-disc `ident` appends to the catalog disc by disc | `ident.py` | A failure on disc 2 leaves a partial catalog, and the next run refuses with "Already exists" |
-| 15 | Support code for Windows, Cygwin and WSL, plus the `rip_bin`/`scratch` hook for an external ripper | `platform.py`, `config.py` | Probably unused. **Question for you** |
+| 15 | Support code for Windows, Cygwin and WSL, plus the `rip_bin`/`scratch` hook for an external ripper | `platform.py`, `config.py` | Cygwin and WSL get dropped. The Windows path is kept as a frozen `winrip` (see section 10) |
 
 Your open issues line up with this: #2 (store TOC in catalog), #4 (fail fast on the wrong disc), #6 (retry if the catalog or album exists) and #3 (less chatty status) are all covered below.
 
@@ -72,10 +72,12 @@ The main design change is to **separate ripping from naming and from the network
 - **Ctrl-C** is handled: cdparanoia is killed, the partial file discarded, and you get a clear "paused at disc 2, track 7, run `dj rip <album>` to continue" message.
 - **Sleep is prevented** with `caffeinate -i -w <pid>` (Mac) and `systemd-inhibit` (Linux). No pyobjc.
 - **Wrong disc detection (#4):** the inserted disc's TOC/discid is checked against what the catalog expects *before anything is written*. The disc ID is recorded once a disc has been seen. With the optional catalog `~discid` directive (phase 4) the tool can even say "this is disc 3, I need disc 2".
+- **Suspect tracks still get published, with a loud warning** (your call). They are flagged in the end-of-disc summary, in `dj status`, and by a non-zero exit code.
 - **Unrecoverable errors are reported loudly:** an end-of-disc summary table, suspect tracks in red, a log saved to disk (`dj status` shows it later), and a **non-zero exit code**. A retry policy is configurable, for example re-rip a suspect track up to N times before marking it bad; `dj rip --retry-suspect` re-rips only those tracks.
 
 ### Publish (talks to the network, never to the drive)
 - Builds a full **plan** from the catalog: each staged track maps to a destination filename and tags, plus the playlists. Everything is validated *before* any write: track counts, name collisions, catalog parse errors.
+- Each staged FLAC is **verified as a valid FLAC** (decode check) before publishing. A corrupt file from a bad rip is caught here, not halfway through a later rename.
 - Each track is tagged in staging (mutagen), copied to `dest/.<name>.partial`, fsynced, then renamed to its final name. Playlists are written last, also via temp file and rename.
 - **Idempotent:** a file that already exists with matching content (size plus a checksum or verify) is skipped. If the network drops, the files are safe in staging. You just run `dj rip <album>` (or `dj publish <album>`) again when it's back, **without the disc**.
 - Staging is cleaned up after a successful publish (kept N days, configurable, so you can re-publish).
@@ -88,7 +90,7 @@ The main design change is to **separate ripping from naming and from the network
 
 ### Rename: transactional
 `rename` uses the same planner, but the source is the files already in the music dir:
-1. **Plan and validate everything** (sorted old names map to new names and tags). `--dry-run` shows a diff.
+1. **Plan and validate everything** (sorted old names map to new names and tags). Every file must parse as a valid FLAC, which catches the corrupt file that broke your last rename before anything changes. `--dry-run` shows a diff.
 2. Write a **journal** (`.discjockey-rename.json` in the album dir) before changing anything.
 3. **Tags first.** Tag changes don't affect sort order, so a half-finished tag pass is harmless and safe to repeat.
 4. **Rename in two steps:** old → `.djtmp-NNN` → new. This handles any renumbering (bug 7), and the journal records how far it got.
@@ -168,7 +170,7 @@ Plus:
 - `transcode.py` stays **byte-identical**. A test pins its SHA-256, so CI fails if anyone, including me, edits it by accident. Changing the hash would be a deliberate, visible act.
 - **A golden test for transcode:** a small fixture music tree (FLAC, Ogg, MP3, m3u, nested dirs, a spurious cache file) is run through `dj transcode` and the resulting cache tree is compared to a golden snapshot: names, link counts, playlist contents, tags. A second run must be a no-op. This guards against changes to `dj.py`, pyproject or the Python version.
 - `dj transcode` dispatch stays a lazy import that passes argv straight through and loads nothing else. I'll also add a `dj-transcode` console script as a stable direct entry point; you don't have to use it.
-- Before we merge, I'd ask how you actually invoke transcode (cron? which machine? which flags?) so the golden test copies that invocation.
+- The golden test follows your cron (on Python 3.13): a first pass from the master tree to the ogg cache, with your tool flags, `--skip_dir` list and `--keep_sigil` list, then per-sigil passes (`--music $OGG_CACHE --cache …/$sigil --sigil .$sigil`). **Done in phase 0.**
 
 ---
 
@@ -188,7 +190,7 @@ If you'd rather I run things myself, this cloud session can attach to a folder o
 
 Each phase ends with green CI and a short note from me. You review at whatever granularity you like.
 
-**Phase 0: safety net** (no behavior change)
+**Phase 0: safety net** (no behavior change). *Done, except branch protection (yours) and the hardware captures (yours, with `tools/capture_drive.py`).*
 - Create the `overhaul` branch; protect `main` (require PRs, no force-push or deletion). Your token has admin, so I can do this through the API once you approve.
 - CI, the transcode hash pin and golden test, catalog compatibility tests written against the *current* code.
 - Hardware capture script.
@@ -219,14 +221,20 @@ Each phase ends with green CI and a short note from me. You review at whatever g
 
 ---
 
-## 10. Questions for you
+## 10. Decisions (your answers)
 
-1. **Branch:** is `overhaul` OK, and may I protect `main` through the API (require PRs, block force-push and deletion)?
-2. **Platforms:** can I drop Windows, Cygwin and WSL, plus the external-ripper hook (`rip_bin`/`rip_args`/`scratch`, `ps1_eject`)?
-3. **Network paths:** do you still use the `host:share:dir` path form (Mac mount lookup), or is a plain mount path in the config fine?
-4. **Which commands do you actually use?** `beautify`, `catalog`, `ident`, `intake`, `largo`, `decamp`, `sleepless`? Anything unused gets dropped rather than ported.
-5. **Tags:** rename currently runs `metaflac --remove-all-tags`, which wipes everything (ReplayGain etc.) before writing the five standard tags. Keep that, or keep tags we don't manage?
-6. **What did metaflac choke on** in the half-finished rename? (So I can add a test.)
-7. **Transcode invocation:** how and where do you run it (cron? Mac or Linux? flags?), and on which Python?
-8. **Suspect tracks:** after N retries, should the rip stop and refuse to publish the album, or publish it and flag it loudly?
-9. **Local staging space:** about 300–450 MB per disc on local disk. Is that fine on both machines?
+1. **Branch:** `overhaul`. The proxy this cloud session uses won't let me change branch protection settings, so **you turn on protection for `main`** (Settings → Branches, or the `gh api` command in the phase 0 handoff). I push only to `overhaul`.
+2. **Platforms:** Cygwin and WSL are dropped. The **Windows path is kept as a frozen `winrip`**: at cutover the legacy rip, platform and config code moves to `discjockey/winrip/`, minus the Cygwin and WSL branches, behind a `winrip` entry point. Its external-ripper hook (`rip_bin`/`rip_args`/`scratch`) and `ps1_eject` stay with it. No tests; it's preserved, not maintained. No other code imports it.
+3. **Network paths:** the `host:share:dir` syntax is dropped; config takes plain mount paths.
+4. **Commands:**
+   - `decamp`: already fully independent. It stays as is.
+   - `largo`: depends on `rip.make_playlists` and `beautify`. It will use the new `discjockey/catalog/` module, a pure library with no rip, drive or config dependencies, so it stays decoupled from the rip machinery. Characterization tests pin its current output (phase 0).
+   - `beautify`: stays (`dj beautify`). It's a pure text filter, also pinned by tests.
+   - `sleepless`: dropped. The rip handles sleep prevention internally (`caffeinate` / `systemd-inhibit`); for anything else, those two tools do the same job directly.
+   - **Disc lookup in isolation:** `dj ident` with no arguments **peeks**: it reads the disc in the drive, looks it up, prints a catalog draft to stdout and writes nothing. `dj ident <album> [ndiscs]` writes a draft catalog (atomically). `dj intake` is the single-pass identify, rip, edit, publish flow. Open for further discussion.
+   - `catalog` (makes a catalog file from an existing album dir): ported to the new module.
+5. **Tags:** our tags are written authoritatively, and other descriptive tags are cleared. **Technical tags are kept**: `REPLAYGAIN_*` by default, plus a configurable list (e.g. `ENCODER`, `ACCURATERIP*`). In other words: clear everything *except* the preserve list, which is close to today's `--remove-all-tags` but keeps ReplayGain.
+6. **metaflac choking:** caused by an invalid FLAC from a bad rip. Covered two ways: publish verifies every staged FLAC, and rename validates every file before changing anything. A corrupt FLAC fixture goes in the tests.
+7. **Transcode:** the golden test follows your cron, as described in section 7.
+8. **Suspect tracks:** publish with a loud warning.
+9. **Staging space:** fine.

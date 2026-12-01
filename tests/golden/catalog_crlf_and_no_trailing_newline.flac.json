@@ -1,0 +1,80 @@
+{
+  "disc_lengths": [
+    3
+  ],
+  "playlists": [
+    {
+      "filename": "0.0 Album Name.m3u",
+      "set_name": "Album Name",
+      "set_num": 0,
+      "tracks": [
+        {
+          "album": "Album Name",
+          "artist": "Collection",
+          "filename": "1.0 One.flac",
+          "genre": "Genre",
+          "set": null,
+          "set_num": 1,
+          "title": "One",
+          "track_name": "One",
+          "track_num": 0
+        },
+        {
+          "album": "Album Name",
+          "artist": "Collection",
+          "filename": "2.1 A.flac",
+          "genre": "Genre",
+          "set": "Set",
+          "set_num": 2,
+          "title": "A",
+          "track_name": "A",
+          "track_num": 1
+        },
+        {
+          "album": "Album Name",
+          "artist": "Collection",
+          "filename": "2.2 B.flac",
+          "genre": "Genre",
+          "set": "Set",
+          "set_num": 2,
+          "title": "B",
+          "track_name": "B",
+          "track_num": 2
+        }
+      ]
+    },
+    {
+      "filename": "2.0 Set.m3u",
+      "set_name": "Set",
+      "set_num": 2,
+      "tracks": [
+        {
+          "album": "Album Name",
+          "artist": "Collection",
+          "filename": "2.1 A.flac",
+          "genre": "Genre",
+          "set": "Set",
+          "set_num": 2,
+          "title": "A",
+          "track_name": "A",
+          "track_num": 1
+        },
+        {
+          "album": "Album Name",
+          "artist": "Collection",
+          "filename": "2.2 B.flac",
+          "genre": "Genre",
+          "set": "Set",
+          "set_num": 2,
+          "title": "B",
+          "track_name": "B",
+          "track_num": 2
+        }
+      ]
+    }
+  ],
+  "written": {
+    "0.0 Album Name.m3u": "1.0 One.flac\n2.1 A.flac\n2.2 B.flac\n",
+    "2.0 Set.m3u": "2.1 A.flac\n2.2 B.flac\n"
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "dry_run": [
+    "Would write playlist Some Album/0.0 Some Album.m3u with tracks:",
+    "   1.1 I. Prelude.flac",
+    "   1.2 II. Allemande.flac",
+    "   1.3 III. Courante.flac",
+    "   2.0 Encore.flac",
+    "Would write playlist Some Album/1.0 Suite in D.m3u with tracks:",
+    "   1.1 I. Prelude.flac",
+    "   1.2 II. Allemande.flac",
+    "   1.3 III. Courante.flac",
+    "Would extract Some Album/01 - Suite in D: I. Prelude.flac as Some Album/1.1 I. Prelude.flac",
+    "Would extract Some Album/02 - Suite in D: II. Allemande.flac as Some Album/1.2 II. Allemande.flac",
+    "Would extract Some Album/03 - Suite in D: III. Courante.flac as Some Album/1.3 III. Courante.flac",
+    "Would extract Some Album/04 - Encore.flac as Some Album/2.0 Encore.flac",
+    "Would extract Some Album/cover.jpg as Some Album/cover.jpg"
+  ],
+  "tree": {
+    "Some Album/0.0 Some Album.m3u": [
+      "1.1 I. Prelude.flac",
+      "1.2 II. Allemande.flac",
+      "1.3 III. Courante.flac",
+      "2.0 Encore.flac"
+    ],
+    "Some Album/1.0 Suite in D.m3u": [
+      "1.1 I. Prelude.flac",
+      "1.2 II. Allemande.flac",
+      "1.3 III. Courante.flac"
+    ],
+    "Some Album/1.1 I. Prelude.flac": "505c34ce94099d5b",
+    "Some Album/1.2 II. Allemande.flac": "dd7d4faba9d337c8",
+    "Some Album/1.3 III. Courante.flac": "cf9c56dca9df6cd8",
+    "Some Album/2.0 Encore.flac": "ae68202394fe904e",
+    "Some Album/cover.jpg": "6a077a40517ece9d"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "beautify": [
+    "* Mahler: Symphony No. 2",
+    "I. Allegro maestoso",
+    "II. Andante moderato",
+    "~~~",
+    "III. In ruhig fliessender Bewegung",
+    "IV. Urlicht"
+  ],
+  "sets": [
+    [
+      "Mahler: Symphony No. 2",
+      "I. Allegro maestoso",
+      "II. Andante moderato",
+      "~~~",
+      "III. In ruhig fliessender Bewegung",
+      "IV. Urlicht"
+    ]
+  ]
+}

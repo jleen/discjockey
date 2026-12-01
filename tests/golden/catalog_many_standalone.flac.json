@@ -1,0 +1,149 @@
+{
+  "disc_lengths": [
+    12
+  ],
+  "playlists": [
+    {
+      "filename": "00 Album Name.m3u",
+      "set_name": "Album Name",
+      "set_num": 0,
+      "tracks": [
+        {
+          "album": "Album Name",
+          "artist": "Collection",
+          "filename": "01 Track 1.flac",
+          "genre": "Genre",
+          "set": null,
+          "set_num": 1,
+          "title": "Track 1",
+          "track_name": "Track 1",
+          "track_num": 0
+        },
+        {
+          "album": "Album Name",
+          "artist": "Collection",
+          "filename": "02 Track 2.flac",
+          "genre": "Genre",
+          "set": null,
+          "set_num": 2,
+          "title": "Track 2",
+          "track_name": "Track 2",
+          "track_num": 0
+        },
+        {
+          "album": "Album Name",
+          "artist": "Collection",
+          "filename": "03 Track 3.flac",
+          "genre": "Genre",
+          "set": null,
+          "set_num": 3,
+          "title": "Track 3",
+          "track_name": "Track 3",
+          "track_num": 0
+        },
+        {
+          "album": "Album Name",
+          "artist": "Collection",
+          "filename": "04 Track 4.flac",
+          "genre": "Genre",
+          "set": null,
+          "set_num": 4,
+          "title": "Track 4",
+          "track_name": "Track 4",
+          "track_num": 0
+        },
+        {
+          "album": "Album Name",
+          "artist": "Collection",
+          "filename": "05 Track 5.flac",
+          "genre": "Genre",
+          "set": null,
+          "set_num": 5,
+          "title": "Track 5",
+          "track_name": "Track 5",
+          "track_num": 0
+        },
+        {
+          "album": "Album Name",
+          "artist": "Collection",
+          "filename": "06 Track 6.flac",
+          "genre": "Genre",
+          "set": null,
+          "set_num": 6,
+          "title": "Track 6",
+          "track_name": "Track 6",
+          "track_num": 0
+        },
+        {
+          "album": "Album Name",
+          "artist": "Collection",
+          "filename": "07 Track 7.flac",
+          "genre": "Genre",
+          "set": null,
+          "set_num": 7,
+          "title": "Track 7",
+          "track_name": "Track 7",
+          "track_num": 0
+        },
+        {
+          "album": "Album Name",
+          "artist": "Collection",
+          "filename": "08 Track 8.flac",
+          "genre": "Genre",
+          "set": null,
+          "set_num": 8,
+          "title": "Track 8",
+          "track_name": "Track 8",
+          "track_num": 0
+        },
+        {
+          "album": "Album Name",
+          "artist": "Collection",
+          "filename": "09 Track 9.flac",
+          "genre": "Genre",
+          "set": null,
+          "set_num": 9,
+          "title": "Track 9",
+          "track_name": "Track 9",
+          "track_num": 0
+        },
+        {
+          "album": "Album Name",
+          "artist": "Collection",
+          "filename": "10 Track 10.flac",
+          "genre": "Genre",
+          "set": null,
+          "set_num": 10,
+          "title": "Track 10",
+          "track_name": "Track 10",
+          "track_num": 0
+        },
+        {
+          "album": "Album Name",
+          "artist": "Collection",
+          "filename": "11 Track 11.flac",
+          "genre": "Genre",
+          "set": null,
+          "set_num": 11,
+          "title": "Track 11",
+          "track_name": "Track 11",
+          "track_num": 0
+        },
+        {
+          "album": "Album Name",
+          "artist": "Collection",
+          "filename": "12 Track 12.flac",
+          "genre": "Genre",
+          "set": null,
+          "set_num": 12,
+          "title": "Track 12",
+          "track_name": "Track 12",
+          "track_num": 0
+        }
+      ]
+    }
+  ],
+  "written": {
+    "00 Album Name.m3u": "01 Track 1.flac\n02 Track 2.flac\n03 Track 3.flac\n04 Track 4.flac\n05 Track 5.flac\n06 Track 6.flac\n07 Track 7.flac\n08 Track 8.flac\n09 Track 9.flac\n10 Track 10.flac\n11 Track 11.flac\n12 Track 12.flac\n"
+  }
+}

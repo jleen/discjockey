@@ -1,0 +1,410 @@
+{
+  "disc_lengths": [
+    23
+  ],
+  "playlists": [
+    {
+      "filename": "00.00 Album Name.m3u",
+      "set_name": "Album Name",
+      "set_num": 0,
+      "tracks": [
+        {
+          "album": "Album Name",
+          "artist": "Collection",
+          "filename": "01.00 Standalone 1",
+          "genre": "Genre",
+          "set": null,
+          "set_num": 1,
+          "title": "Standalone 1",
+          "track_name": "Standalone 1",
+          "track_num": 0
+        },
+        {
+          "album": "Album Name",
+          "artist": "Collection",
+          "filename": "02.00 Standalone 2",
+          "genre": "Genre",
+          "set": null,
+          "set_num": 2,
+          "title": "Standalone 2",
+          "track_name": "Standalone 2",
+          "track_num": 0
+        },
+        {
+          "album": "Album Name",
+          "artist": "Collection",
+          "filename": "03.00 Standalone 3",
+          "genre": "Genre",
+          "set": null,
+          "set_num": 3,
+          "title": "Standalone 3",
+          "track_name": "Standalone 3",
+          "track_num": 0
+        },
+        {
+          "album": "Album Name",
+          "artist": "Collection",
+          "filename": "04.01 Movement 1",
+          "genre": "Genre",
+          "set": "Big Set",
+          "set_num": 4,
+          "title": "Movement 1",
+          "track_name": "Movement 1",
+          "track_num": 1
+        },
+        {
+          "album": "Album Name",
+          "artist": "Collection",
+          "filename": "04.02 Movement 2",
+          "genre": "Genre",
+          "set": "Big Set",
+          "set_num": 4,
+          "title": "Movement 2",
+          "track_name": "Movement 2",
+          "track_num": 2
+        },
+        {
+          "album": "Album Name",
+          "artist": "Collection",
+          "filename": "04.03 Movement 3",
+          "genre": "Genre",
+          "set": "Big Set",
+          "set_num": 4,
+          "title": "Movement 3",
+          "track_name": "Movement 3",
+          "track_num": 3
+        },
+        {
+          "album": "Album Name",
+          "artist": "Collection",
+          "filename": "04.04 Movement 4",
+          "genre": "Genre",
+          "set": "Big Set",
+          "set_num": 4,
+          "title": "Movement 4",
+          "track_name": "Movement 4",
+          "track_num": 4
+        },
+        {
+          "album": "Album Name",
+          "artist": "Collection",
+          "filename": "04.05 Movement 5",
+          "genre": "Genre",
+          "set": "Big Set",
+          "set_num": 4,
+          "title": "Movement 5",
+          "track_name": "Movement 5",
+          "track_num": 5
+        },
+        {
+          "album": "Album Name",
+          "artist": "Collection",
+          "filename": "04.06 Movement 6",
+          "genre": "Genre",
+          "set": "Big Set",
+          "set_num": 4,
+          "title": "Movement 6",
+          "track_name": "Movement 6",
+          "track_num": 6
+        },
+        {
+          "album": "Album Name",
+          "artist": "Collection",
+          "filename": "04.07 Movement 7",
+          "genre": "Genre",
+          "set": "Big Set",
+          "set_num": 4,
+          "title": "Movement 7",
+          "track_name": "Movement 7",
+          "track_num": 7
+        },
+        {
+          "album": "Album Name",
+          "artist": "Collection",
+          "filename": "04.08 Movement 8",
+          "genre": "Genre",
+          "set": "Big Set",
+          "set_num": 4,
+          "title": "Movement 8",
+          "track_name": "Movement 8",
+          "track_num": 8
+        },
+        {
+          "album": "Album Name",
+          "artist": "Collection",
+          "filename": "04.09 Movement 9",
+          "genre": "Genre",
+          "set": "Big Set",
+          "set_num": 4,
+          "title": "Movement 9",
+          "track_name": "Movement 9",
+          "track_num": 9
+        },
+        {
+          "album": "Album Name",
+          "artist": "Collection",
+          "filename": "04.10 Movement 10",
+          "genre": "Genre",
+          "set": "Big Set",
+          "set_num": 4,
+          "title": "Movement 10",
+          "track_name": "Movement 10",
+          "track_num": 10
+        },
+        {
+          "album": "Album Name",
+          "artist": "Collection",
+          "filename": "04.11 Movement 11",
+          "genre": "Genre",
+          "set": "Big Set",
+          "set_num": 4,
+          "title": "Movement 11",
+          "track_name": "Movement 11",
+          "track_num": 11
+        },
+        {
+          "album": "Album Name",
+          "artist": "Collection",
+          "filename": "04.12 Movement 12",
+          "genre": "Genre",
+          "set": "Big Set",
+          "set_num": 4,
+          "title": "Movement 12",
+          "track_name": "Movement 12",
+          "track_num": 12
+        },
+        {
+          "album": "Album Name",
+          "artist": "Collection",
+          "filename": "05.00 Tail 1",
+          "genre": "Genre",
+          "set": null,
+          "set_num": 5,
+          "title": "Tail 1",
+          "track_name": "Tail 1",
+          "track_num": 0
+        },
+        {
+          "album": "Album Name",
+          "artist": "Collection",
+          "filename": "06.00 Tail 2",
+          "genre": "Genre",
+          "set": null,
+          "set_num": 6,
+          "title": "Tail 2",
+          "track_name": "Tail 2",
+          "track_num": 0
+        },
+        {
+          "album": "Album Name",
+          "artist": "Collection",
+          "filename": "07.00 Tail 3",
+          "genre": "Genre",
+          "set": null,
+          "set_num": 7,
+          "title": "Tail 3",
+          "track_name": "Tail 3",
+          "track_num": 0
+        },
+        {
+          "album": "Album Name",
+          "artist": "Collection",
+          "filename": "08.00 Tail 4",
+          "genre": "Genre",
+          "set": null,
+          "set_num": 8,
+          "title": "Tail 4",
+          "track_name": "Tail 4",
+          "track_num": 0
+        },
+        {
+          "album": "Album Name",
+          "artist": "Collection",
+          "filename": "09.00 Tail 5",
+          "genre": "Genre",
+          "set": null,
+          "set_num": 9,
+          "title": "Tail 5",
+          "track_name": "Tail 5",
+          "track_num": 0
+        },
+        {
+          "album": "Album Name",
+          "artist": "Collection",
+          "filename": "10.00 Tail 6",
+          "genre": "Genre",
+          "set": null,
+          "set_num": 10,
+          "title": "Tail 6",
+          "track_name": "Tail 6",
+          "track_num": 0
+        },
+        {
+          "album": "Album Name",
+          "artist": "Collection",
+          "filename": "11.00 Tail 7",
+          "genre": "Genre",
+          "set": null,
+          "set_num": 11,
+          "title": "Tail 7",
+          "track_name": "Tail 7",
+          "track_num": 0
+        },
+        {
+          "album": "Album Name",
+          "artist": "Collection",
+          "filename": "12.00 Tail 8",
+          "genre": "Genre",
+          "set": null,
+          "set_num": 12,
+          "title": "Tail 8",
+          "track_name": "Tail 8",
+          "track_num": 0
+        }
+      ]
+    },
+    {
+      "filename": "04.00 Big Set.m3u",
+      "set_name": "Big Set",
+      "set_num": 4,
+      "tracks": [
+        {
+          "album": "Album Name",
+          "artist": "Collection",
+          "filename": "04.01 Movement 1",
+          "genre": "Genre",
+          "set": "Big Set",
+          "set_num": 4,
+          "title": "Movement 1",
+          "track_name": "Movement 1",
+          "track_num": 1
+        },
+        {
+          "album": "Album Name",
+          "artist": "Collection",
+          "filename": "04.02 Movement 2",
+          "genre": "Genre",
+          "set": "Big Set",
+          "set_num": 4,
+          "title": "Movement 2",
+          "track_name": "Movement 2",
+          "track_num": 2
+        },
+        {
+          "album": "Album Name",
+          "artist": "Collection",
+          "filename": "04.03 Movement 3",
+          "genre": "Genre",
+          "set": "Big Set",
+          "set_num": 4,
+          "title": "Movement 3",
+          "track_name": "Movement 3",
+          "track_num": 3
+        },
+        {
+          "album": "Album Name",
+          "artist": "Collection",
+          "filename": "04.04 Movement 4",
+          "genre": "Genre",
+          "set": "Big Set",
+          "set_num": 4,
+          "title": "Movement 4",
+          "track_name": "Movement 4",
+          "track_num": 4
+        },
+        {
+          "album": "Album Name",
+          "artist": "Collection",
+          "filename": "04.05 Movement 5",
+          "genre": "Genre",
+          "set": "Big Set",
+          "set_num": 4,
+          "title": "Movement 5",
+          "track_name": "Movement 5",
+          "track_num": 5
+        },
+        {
+          "album": "Album Name",
+          "artist": "Collection",
+          "filename": "04.06 Movement 6",
+          "genre": "Genre",
+          "set": "Big Set",
+          "set_num": 4,
+          "title": "Movement 6",
+          "track_name": "Movement 6",
+          "track_num": 6
+        },
+        {
+          "album": "Album Name",
+          "artist": "Collection",
+          "filename": "04.07 Movement 7",
+          "genre": "Genre",
+          "set": "Big Set",
+          "set_num": 4,
+          "title": "Movement 7",
+          "track_name": "Movement 7",
+          "track_num": 7
+        },
+        {
+          "album": "Album Name",
+          "artist": "Collection",
+          "filename": "04.08 Movement 8",
+          "genre": "Genre",
+          "set": "Big Set",
+          "set_num": 4,
+          "title": "Movement 8",
+          "track_name": "Movement 8",
+          "track_num": 8
+        },
+        {
+          "album": "Album Name",
+          "artist": "Collection",
+          "filename": "04.09 Movement 9",
+          "genre": "Genre",
+          "set": "Big Set",
+          "set_num": 4,
+          "title": "Movement 9",
+          "track_name": "Movement 9",
+          "track_num": 9
+        },
+        {
+          "album": "Album Name",
+          "artist": "Collection",
+          "filename": "04.10 Movement 10",
+          "genre": "Genre",
+          "set": "Big Set",
+          "set_num": 4,
+          "title": "Movement 10",
+          "track_name": "Movement 10",
+          "track_num": 10
+        },
+        {
+          "album": "Album Name",
+          "artist": "Collection",
+          "filename": "04.11 Movement 11",
+          "genre": "Genre",
+          "set": "Big Set",
+          "set_num": 4,
+          "title": "Movement 11",
+          "track_name": "Movement 11",
+          "track_num": 11
+        },
+        {
+          "album": "Album Name",
+          "artist": "Collection",
+          "filename": "04.12 Movement 12",
+          "genre": "Genre",
+          "set": "Big Set",
+          "set_num": 4,
+          "title": "Movement 12",
+          "track_name": "Movement 12",
+          "track_num": 12
+        }
+      ]
+    }
+  ],
+  "written": {
+    "00.00 Album Name.m3u": "01.00 Standalone 1\n02.00 Standalone 2\n03.00 Standalone 3\n04.01 Movement 1\n04.02 Movement 2\n04.03 Movement 3\n04.04 Movement 4\n04.05 Movement 5\n04.06 Movement 6\n04.07 Movement 7\n04.08 Movement 8\n04.09 Movement 9\n04.10 Movement 10\n04.11 Movement 11\n04.12 Movement 12\n05.00 Tail 1\n06.00 Tail 2\n07.00 Tail 3\n08.00 Tail 4\n09.00 Tail 5\n10.00 Tail 6\n11.00 Tail 7\n12.00 Tail 8\n",
+    "04.00 Big Set.m3u": "04.01 Movement 1\n04.02 Movement 2\n04.03 Movement 3\n04.04 Movement 4\n04.05 Movement 5\n04.06 Movement 6\n04.07 Movement 7\n04.08 Movement 8\n04.09 Movement 9\n04.10 Movement 10\n04.11 Movement 11\n04.12 Movement 12\n"
+  }
+}

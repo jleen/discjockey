@@ -20,3 +20,13 @@ decamp = 'discjockey.decamp:decamp'
 dj = 'discjockey.dj:main'
 largo = 'discjockey.largo:largo'
 sleepless = 'discjockey.sleepless:sleepless'
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "mutagen>=1.47",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["tests"]

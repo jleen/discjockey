@@ -1,0 +1,121 @@
+{
+  "disc_lengths": [
+    4
+  ],
+  "playlists": [
+    {
+      "filename": "0.0 Album Name.m3u",
+      "set_name": "Album Name",
+      "set_num": 0,
+      "tracks": [
+        {
+          "album": "Album Name",
+          "artist": "Collection",
+          "filename": "1.1 A",
+          "genre": "Genre",
+          "set": "First Set",
+          "set_num": 1,
+          "title": "A",
+          "track_name": "A",
+          "track_num": 1
+        },
+        {
+          "album": "Album Name",
+          "artist": "Collection",
+          "filename": "1.2 B",
+          "genre": "Genre",
+          "set": "First Set",
+          "set_num": 1,
+          "title": "B",
+          "track_name": "B",
+          "track_num": 2
+        },
+        {
+          "album": "Album Name",
+          "artist": "Collection",
+          "filename": "2.1 C",
+          "genre": "Genre",
+          "set": "Second Set",
+          "set_num": 2,
+          "title": "C",
+          "track_name": "C",
+          "track_num": 1
+        },
+        {
+          "album": "Album Name",
+          "artist": "Collection",
+          "filename": "2.2 D",
+          "genre": "Genre",
+          "set": "Second Set",
+          "set_num": 2,
+          "title": "D",
+          "track_name": "D",
+          "track_num": 2
+        }
+      ]
+    },
+    {
+      "filename": "1.0 First Set.m3u",
+      "set_name": "First Set",
+      "set_num": 1,
+      "tracks": [
+        {
+          "album": "Album Name",
+          "artist": "Collection",
+          "filename": "1.1 A",
+          "genre": "Genre",
+          "set": "First Set",
+          "set_num": 1,
+          "title": "A",
+          "track_name": "A",
+          "track_num": 1
+        },
+        {
+          "album": "Album Name",
+          "artist": "Collection",
+          "filename": "1.2 B",
+          "genre": "Genre",
+          "set": "First Set",
+          "set_num": 1,
+          "title": "B",
+          "track_name": "B",
+          "track_num": 2
+        }
+      ]
+    },
+    {
+      "filename": "2.0 Second Set.m3u",
+      "set_name": "Second Set",
+      "set_num": 2,
+      "tracks": [
+        {
+          "album": "Album Name",
+          "artist": "Collection",
+          "filename": "2.1 C",
+          "genre": "Genre",
+          "set": "Second Set",
+          "set_num": 2,
+          "title": "C",
+          "track_name": "C",
+          "track_num": 1
+        },
+        {
+          "album": "Album Name",
+          "artist": "Collection",
+          "filename": "2.2 D",
+          "genre": "Genre",
+          "set": "Second Set",
+          "set_num": 2,
+          "title": "D",
+          "track_name": "D",
+          "track_num": 2
+        }
+      ]
+    }
+  ],
+  "written": {
+    "0.0 Album Name.m3u": "1.1 A\n1.2 B\n2.1 C\n2.2 D\n",
+    "1.0 First Set.m3u": "1.1 A\n1.2 B\n",
+    "2.0 Second Set.m3u": "2.1 C\n2.2 D\n"
+  }
+}

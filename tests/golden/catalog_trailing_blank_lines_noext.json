@@ -1,0 +1,39 @@
+{
+  "disc_lengths": [
+    2
+  ],
+  "playlists": [
+    {
+      "filename": "0 Album Name.m3u",
+      "set_name": "Album Name",
+      "set_num": 0,
+      "tracks": [
+        {
+          "album": "Album Name",
+          "artist": "Collection",
+          "filename": "1 One",
+          "genre": "Genre",
+          "set": null,
+          "set_num": 1,
+          "title": "One",
+          "track_name": "One",
+          "track_num": 0
+        },
+        {
+          "album": "Album Name",
+          "artist": "Collection",
+          "filename": "2 Two",
+          "genre": "Genre",
+          "set": null,
+          "set_num": 2,
+          "title": "Two",
+          "track_name": "Two",
+          "track_num": 0
+        }
+      ]
+    }
+  ],
+  "written": {
+    "0 Album Name.m3u": "1 One\n2 Two\n"
+  }
+}
