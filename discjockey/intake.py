@@ -99,8 +99,10 @@ def peek(config, offline=False, meta=True, out=sys.stdout) -> int:
         _, ripper_path, drive = _open(config)
         _insert(drive, 'a disc', err, s)
         drive.prepare()
-        paranoia = Paranoia(ripper_path, drive.ripper_device())
-        toc = paranoia.query()
+        try:
+            toc = Paranoia(ripper_path, drive.ripper_device()).query()
+        finally:
+            drive.release()
     except Setup as e:
         print(f'dj: {e}', file=err)
         return EXIT_SETUP
@@ -167,6 +169,8 @@ def ident(config, album_path, discs=1, force=False, offline=False,
         return EXIT_INTERRUPTED
     if discs > 1:
         drive.eject()
+    else:
+        drive.release()
 
     dest.parent.mkdir(parents=True, exist_ok=True)
     atomic_write_text(dest, draft(results, meta=meta))

@@ -142,7 +142,11 @@ TITLES1 = ['Prelude', 'Interlude', 'Sonata No. 1: I. Allegro',
 
 def test_peek_prints_and_writes_nothing(e, mbz):
     mbz.add(DISC1, TITLES1)
+    e.env['DJ_FAKE_DRIVE_LOG'] = str(e.tmp / 'drive.log')
     r = e.dj('ident')
+    # Leaves the disc in, handed back to the OS (on macOS: remounted, so
+    # the drive's eject button works).
+    assert (e.tmp / 'drive.log').read_text() == 'release\n'
     assert r.returncode == 0, r.stderr
     assert r.stdout == (f'~discid {discid(DISC1)}\n~r Pianist\n~a Sonatas\n\n'
                         + '\n'.join(TITLES1) + '\n')
@@ -278,3 +282,24 @@ def test_intake_with_existing_catalog_is_rip(e, mbz):
     assert r.returncode == 0, r.stdout + r.stderr
     assert 'exists; ripping from it' in r.stdout
     assert mbz.requests == [] and e.drafts() == []
+
+
+def test_mac_release_remounts(monkeypatch):
+    from discjockey import tools
+    from discjockey.ripper import drive as drive_mod
+    calls = []
+    monkeypatch.setattr(tools, 'require', lambda name, config=None: name)
+    monkeypatch.setattr(drive_mod.subprocess, 'run',
+                        lambda cmd, **kw: calls.append(cmd))
+    d = drive_mod.MacDrive()
+    d.disk = '/dev/disk4'
+    d.prepare()
+    d.release()
+    assert calls == [['diskutil', 'unmountDisk', '/dev/disk4'],
+                     ['diskutil', 'mountDisk', '/dev/disk4']]
+
+
+def test_dj_eject(e):
+    e.env['DJ_FAKE_DRIVE_LOG'] = str(e.tmp / 'drive.log')
+    assert e.dj('eject').returncode == 0
+    assert (e.tmp / 'drive.log').read_text() == 'eject\n'

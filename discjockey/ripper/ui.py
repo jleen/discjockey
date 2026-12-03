@@ -79,7 +79,7 @@ class TerminalReporter(Reporter):
             self._print(f'Ripping {plural(len(pending), "track")} '
                         f'({fmt_duration(sum(toc.track(t).length for t in pending))} '
                         f'of {fmt_duration(total)}).')
-        self._print()
+            self._print()
 
     def track_start(self, track, attempt, max_attempts):
         self.track_started = time.monotonic()
@@ -133,7 +133,8 @@ class TerminalReporter(Reporter):
         self._print(line)
 
     def disc_done(self, report: DiscReport):
-        self._print()
+        if any(o.status != 'already' for o in report.outcomes):
+            self._print()
         self._print(summary(report, self.s))
 
 

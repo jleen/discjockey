@@ -120,6 +120,9 @@ def build_parser():
     st.add_argument('--no-eject', dest='eject', action='store_false',
                     help="don't eject the disc when done")
 
+    sub.add_parser('eject', parents=[sub_common],
+                   help='eject the disc')
+
     sub.add_parser('status', parents=[sub_common],
                    help='list discs in local staging')
 
@@ -237,6 +240,16 @@ def dispatch(args, config, parser) -> int:
             parser.error('discs must be at least 1')
         return intake.intake(config, args.album.strip('/'), args.discs,
                              offline=args.offline, meta=args.meta)
+
+    if args.command == 'eject':
+        from discjockey import tools
+        from discjockey.ripper.drive import DriveError, open_drive
+        try:
+            open_drive(config).eject()
+        except (DriveError, tools.ToolError, OSError) as e:
+            print(f'dj: could not eject: {e}', file=sys.stderr)
+            return 1
+        return 0
 
     if args.command == 'stage':
         from discjockey.ripper.commands import stage

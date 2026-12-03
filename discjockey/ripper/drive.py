@@ -40,6 +40,9 @@ class Drive:
     def eject(self):
         pass
 
+    def release(self):
+        """Done with the disc but leaving it in: undo prepare()."""
+
     def wait_for_disc(self, poll=1.0, on_wait=None, timeout=None):
         """Block until a disc is ready. `on_wait(status)` is called once
         whenever the status changes while waiting."""
@@ -139,6 +142,14 @@ class MacDrive(Drive):
             subprocess.run([diskutil, 'unmountDisk', self.disk],
                            capture_output=True)
 
+    def release(self):
+        # prepare() unmounted the disc; while it's unmounted, macOS ignores
+        # the drive's eject button. Mounting it again hands it back.
+        if self.disk:
+            diskutil = tools.require('diskutil', self.config)
+            subprocess.run([diskutil, 'mountDisk', self.disk],
+                           capture_output=True)
+
     def eject(self):
         self._drutil('eject')
         self.disk = None
@@ -160,8 +171,19 @@ class FakeDrive(Drive):
     def ripper_device(self):
         return self.device
 
+    def release(self):
+        self.released = getattr(self, 'released', 0) + 1
+        log = os.environ.get('DJ_FAKE_DRIVE_LOG')
+        if log:
+            with open(log, 'a') as f:
+                f.write('release\n')
+
     def eject(self):
         self.ejected += 1
+        log = os.environ.get('DJ_FAKE_DRIVE_LOG')
+        if log:
+            with open(log, 'a') as f:
+                f.write('eject\n')
         queue = os.environ.get('DJ_FAKE_DISC_QUEUE')
         target = os.environ.get('FAKE_PARANOIA_DISC')
         if queue and target and os.path.exists(queue):
