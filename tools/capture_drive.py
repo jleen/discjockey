@@ -11,6 +11,7 @@ respect to your music library: everything goes to a new directory under
 
 What it records:
   * OS, drive and tool versions (cdparanoia, cd-paranoia, flac, cd-discid)
+  * cd-info (libcdio) output if available, including any CD-TEXT
   * Drive status with the tray EMPTY, then with a disc inserted
   * cdparanoia -Q (TOC) and libdiscid's view of the same disc
   * A full `cdparanoia -e` rip of one track (stderr progress protocol, exit
@@ -24,6 +25,10 @@ Usage:
   tools/capture_drive.py --track 3
   tools/capture_drive.py --label scratched --track 5 --skip-empty
   tools/capture_drive.py --device /dev/sr0   # Linux, if not /dev/cdrom
+  tools/capture_drive.py --engine cd-paranoia  # force libcdio's ripper
+
+By default the ripper is cdparanoia if installed, else libcdio's cd-paranoia
+(e.g. Homebrew's libcdio-paranoia on macOS).
 """
 
 import argparse
@@ -127,7 +132,7 @@ def drive_state(cap, label, args):
         cap.run(f'{label}_cd-discid', ['cd-discid', args.device])
     if MAC:
         cap.run(f'{label}_drutil_status', ['drutil', 'status'])
-    cap.run(f'{label}_cdparanoia_Q', paranoia(args) + ['-Q'])
+    cap.run(f'{label}_paranoia_Q', paranoia(args) + ['-Q'])
 
 
 def paranoia(args):
@@ -177,10 +182,16 @@ def capture_rip(cap, args):
                              'header_hex': data[:44].hex()})
         if not args.keep_wav:
             wav.unlink()
-    stderr_file = cap.dir / 'rip_e.stderr'
-    if stderr_file.exists():
+    stderr_text = None
+    if (cap.dir / 'rip_e.stderr').exists():
+        stderr_text = (cap.dir / 'rip_e.stderr').read_text(errors='replace')
+    elif (cap.dir / 'rip_e.stderr.gz').exists():
+        with gzip.open(cap.dir / 'rip_e.stderr.gz', 'rt',
+                       errors='replace') as f:
+            stderr_text = f.read()
+    if stderr_text is not None:
         counts = {}
-        for line in stderr_file.read_text(errors='replace').splitlines():
+        for line in stderr_text.splitlines():
             if line.startswith('##:'):
                 parts = line.split()
                 key = ' '.join(parts[1:3]) if len(parts) > 2 else line
@@ -222,18 +233,27 @@ def main():
     parser.add_argument('--keep-wav', action='store_true')
     parser.add_argument('--sigint-after', type=float, default=4.0)
     parser.add_argument('--out', default='captures')
+    parser.add_argument('--engine', default='auto',
+                        choices=['auto', 'cdparanoia', 'cd-paranoia'],
+                        help='ripper binary (default: cdparanoia if present, '
+                             'else cd-paranoia)')
     args = parser.parse_args()
     args.device_given = args.device is not None
     if not args.device and LINUX:
         args.device = '/dev/cdrom'
 
-    args.cdparanoia = which('cdparanoia')
+    if args.engine == 'auto':
+        args.cdparanoia = which('cdparanoia', 'cd-paranoia')
+    else:
+        args.cdparanoia = which(args.engine)
     if not args.cdparanoia:
-        sys.exit('cdparanoia not found on PATH')
+        sys.exit('Neither cdparanoia nor cd-paranoia found on PATH'
+                 if args.engine == 'auto' else f'{args.engine} not found')
+    engine = Path(args.cdparanoia).name
 
     stamp = datetime.datetime.now().strftime('%Y%m%d-%H%M%S')
     host = socket.gethostname().split('.')[0]
-    cap = Capture(Path(args.out) / f'{host}-{args.label}-{stamp}')
+    cap = Capture(Path(args.out) / f'{host}-{engine}-{args.label}-{stamp}')
     print(f'Capturing to {cap.dir}')
 
     print('\n[1/7] System and tools')
@@ -241,13 +261,15 @@ def main():
                           'release': platform.release(),
                           'machine': platform.machine(),
                           'python': sys.version, 'label': args.label,
+                          'engine': engine, 'engine_path': args.cdparanoia,
                           'track': args.track})
     cap.note('tool_paths', {t: which(t) for t in [
-        'cdparanoia', 'cd-paranoia', 'flac', 'metaflac', 'cd-discid',
+        'cdparanoia', 'cd-paranoia', 'cd-info', 'flac', 'metaflac',
+        'cd-discid',
         'eject', 'drutil', 'diskutil', 'caffeinate', 'systemd-inhibit']})
-    cap.run('cdparanoia_version', [args.cdparanoia, '-V'])
-    if which('cd-paranoia'):
-        cap.run('cd-paranoia_version', ['cd-paranoia', '-V'])
+    for tool in ['cdparanoia', 'cd-paranoia']:
+        if which(tool):
+            cap.run(f'{tool}_version', [tool, '-V'])
     cap.run('flac_version', ['flac', '--version'])
     if MAC:
         cap.run('drutil_info', ['drutil', 'info'])
@@ -274,6 +296,11 @@ def main():
             cap.run('diskutil_unmount', ['diskutil', 'unmountDisk', dev])
     drive_state(cap, 'disc', args)
     capture_discid(cap, args)
+    if which('cd-info'):
+        cmd = ['cd-info', '--no-device-info']
+        if args.device and (LINUX or args.device_given):
+            cmd += ['-C', args.device]
+        cap.run('cd-info', cmd)
 
     print(f'\n[4/7] Full rip of track {args.track} with -e '
           '(this takes a few minutes)')
