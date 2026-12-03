@@ -10,7 +10,7 @@ import urllib.request
 import urllib.request
 from xml.etree import ElementTree
 
-from discjockey import config
+from discjockey.legacy import config
 
 
 def register_gracenote_user():

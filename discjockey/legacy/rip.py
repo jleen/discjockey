@@ -332,7 +332,7 @@ def rip_and_encode(tracks, album_path):
 # TODO: This is so sad.
 def load_eagerly_initialized_modules():
     global config, platform
-    from discjockey import config, platform
+    from discjockey.legacy import config, platform
 
 
 def rename():

@@ -4,8 +4,8 @@ import discid
 import musicbrainzngs as mbz
 import os
 
-from discjockey import config
-from discjockey import platform as djplatform
+from discjockey.legacy import config
+from discjockey.legacy import platform as djplatform
 
 mbz.set_useragent("Saturn Valley Disc Jockey", "1.0",
                   "https://github.com/jleen/discjockey")

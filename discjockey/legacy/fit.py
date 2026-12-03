@@ -2,7 +2,7 @@
 
 import os
 
-from discjockey import config, ident, platform, rip
+from discjockey.legacy import config, ident, platform, rip
 
 
 def fit():

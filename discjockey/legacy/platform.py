@@ -6,7 +6,7 @@ import subprocess
 import time
 
 import sys
-from discjockey import config
+from discjockey.legacy import config
 
 REDBOOK_FRAMES_PER_SEC = 75
 
@@ -28,7 +28,7 @@ if not (MAC_OS or LINUX or CYGWIN or WINDOWS):
 
 def prevent_sleep():
     if MAC_OS:
-        from discjockey import pmset
+        from discjockey.legacy import pmset
         pmset.prevent_idle_sleep('Disc Jockey Rip')
     elif WINDOWS:
         import ctypes

@@ -19,12 +19,13 @@ build-backend = "hatchling.build"
 decamp = 'discjockey.decamp:decamp'
 dj = 'discjockey.dj:main'
 largo = 'discjockey.largo:largo'
-sleepless = 'discjockey.sleepless:sleepless'
+sleepless = 'discjockey.legacy.sleepless:sleepless'
 
 [dependency-groups]
 dev = [
     "pytest>=8",
     "mutagen>=1.47",
+    "hypothesis>=6",
 ]
 
 [tool.pytest.ini_options]

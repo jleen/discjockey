@@ -7,7 +7,7 @@ import sys
 
 def sleepless():
     if platform.system() == 'Darwin':
-        from discjockey import pmset
+        from discjockey.legacy import pmset
         pmset.prevent_idle_sleep('Disc Jockey Rip')
     elif platform.system() == 'Windows':
         import ctypes
