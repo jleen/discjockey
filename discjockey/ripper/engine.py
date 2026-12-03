@@ -159,7 +159,7 @@ def rip_disc(*, drive, paranoia: Paranoia, flac, staging: Staging,
 
     `expect(toc)` may raise to reject the disc before anything is written,
     or return a narrowed list of tracks; `annotate` fields are recorded in
-    disc.json."""
+    disc.json (read after `expect` runs, so `expect` may add to it)."""
     reporter = reporter or Reporter()
     checkpoint = checkpoint or (lambda point, track: None)
 

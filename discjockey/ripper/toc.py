@@ -75,6 +75,13 @@ class Toc:
             self.first, self.last, self.leadout + LEAD_IN,
             [t.begin + LEAD_IN for t in self.tracks])
 
+    @property
+    def musicbrainz_toc(self) -> str:
+        """The `toc` parameter for MusicBrainz's fuzzy lookup."""
+        return ' '.join(str(n) for n in
+                        [self.first, self.last, self.leadout + LEAD_IN]
+                        + [t.begin + LEAD_IN for t in self.tracks])
+
     def to_json(self):
         return [[t.number, t.begin, t.length] for t in self.tracks]
 

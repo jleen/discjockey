@@ -2,8 +2,8 @@ import sys
 
 # Commands still served by the legacy implementation (discjockey/legacy/).
 # Each moves to the new CLI as its replacement lands.
-LEGACY = ('ident', 'intake', 'legacy-catalog', 'legacy-rename',
-          'legacy-rip')
+LEGACY = ('legacy-ident', 'legacy-intake', 'legacy-catalog',
+          'legacy-rename', 'legacy-rip')
 
 
 def main():
@@ -29,10 +29,10 @@ def main():
         if cmd == 'legacy-catalog':
             from .legacy import catalog
             catalog.catalog()
-        elif cmd == 'ident':
+        elif cmd == 'legacy-ident':
             from .legacy import ident
             ident.ident()
-        elif cmd == 'intake':
+        elif cmd == 'legacy-intake':
             from .legacy import fit
             fit.fit()
         elif cmd == 'legacy-rename':

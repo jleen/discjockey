@@ -71,6 +71,8 @@ SETTINGS = [
     Setting('tags.preserve', 'list', ['REPLAYGAIN_*'],
             'Tags kept when retagging; everything else not managed by the '
             'catalog is cleared. Glob patterns allowed.'),
+    Setting('lookup.musicbrainz_url', 'str', 'https://musicbrainz.org/ws/2',
+            'MusicBrainz web service (change only for a mirror).'),
     Setting('editor.command', 'str', None,
             'Editor for catalog drafts. Default $VISUAL, $EDITOR, then vi.'),
 ]

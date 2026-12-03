@@ -206,7 +206,7 @@ Each phase ends with green CI and a short note from me. You review at whatever g
 - Planner, atomic publish, transactional rename with journal, roll forward and rollback, `dj status`.
 - Port `largo` and `decamp` (Bandcamp import) to the new catalog module.
 
-**Phase 4: ident and intake**
+**Phase 4: ident and intake.** *Code done; awaiting a real-disc test. See section 14.*
 - MusicBrainz with timeouts and retries, a single-pass `intake`, atomic catalog drafts (no partial multi-disc catalogs; fixes #6).
 - Better fallback for a missing MusicBrainz entry: try **CD-TEXT** (many discs have it), then numbered placeholders.
 - Optional **backward-compatible catalog directive** `~discid <id>` per disc (#2). Your current parser already ignores unknown `~xx value` lines, so old code reads new catalogs fine.
@@ -343,3 +343,53 @@ Each phase ends with green CI and a short note from me. You review at whatever g
   covering a multi-disc album with a wrong disc inserted, a library failure
   followed by a disc-free publish, suspect and failed tracks, and Ctrl-C
   with resume.
+
+## 14. Notes from phase 4
+
+- **`dj ident`** (no arguments) identifies the disc in the drive and prints
+  a catalog draft. It writes nothing and doesn't eject. Status messages go
+  to stderr, so `dj ident > draft.txt` works.
+  **`dj ident ALBUM [DISCS]`** identifies each disc and then writes the
+  whole draft at once, atomically: an interrupted multi-disc ident leaves
+  no half-written catalog (#6). It refuses to replace an existing catalog
+  without `--force`. Inserting the same disc twice is caught.
+- **`dj intake ALBUM [DISCS]`** is single-pass: each disc goes in once. It
+  is identified and ripped into staging right away; after the last disc the
+  draft is written and opened in your editor (`editor.command`, else
+  `$VISUAL`, `$EDITOR`, `vi`). When you save, the draft is checked (it must
+  parse, and each disc's track count must match what was ripped; use `---`
+  for unwanted tracks). If it fails you can edit again or quit. Then it
+  publishes from staging, with no disc needed. Interrupted intake resumes,
+  and discs already ripped aren't asked for again (their lookup is saved
+  in staging). If the catalog already exists, `dj intake` is `dj rip`.
+  The old commands remain as `dj legacy-ident` and `dj legacy-intake` until
+  cutover.
+- **Lookup order:** MusicBrainz, then CD-TEXT, then `Track N`
+  placeholders. Each step's outcome is printed (e.g. "MusicBrainz:
+  unreachable after 5 tries"), so a missing match is never silent.
+  `--offline` skips MusicBrainz; `--no-meta` leaves out `~r`/`~a` (the old
+  `--nometa`).
+- **MusicBrainz** is queried directly over its JSON web service, with a
+  15 s timeout and four retries (backing off 1, 2, 4, 8 s) on network
+  errors, 429 and 5xx. One request per disc sends both the disc ID and the
+  TOC, so when there's no exact disc ID match (an Enhanced CD, say),
+  MusicBrainz's table-of-contents match still finds the release. The draft
+  says so when that happens. Titles are the release's *track* titles (as
+  printed on that release) rather than the recording titles the old code
+  used. If the release has several discs, it warns when the disc you
+  inserted isn't the one it expected, or when you asked for fewer discs
+  than the release has. musicbrainzngs and discid are still dependencies
+  of the legacy code until cutover.
+- **CD-TEXT** comes from libcdio's `cd-info` (`brew install libcdio` /
+  `apt install libcdio-utils`); `dj doctor` reports whether it's there.
+  The parser follows libcdio's source; it hasn't seen real output yet.
+- **Drafts** start each disc with `~discid <id>`, which `dj rip` uses to
+  reject the wrong disc. Later discs start with a blank line, because `~~~`
+  alone doesn't end a set and a set added at the end of disc 1 would
+  otherwise swallow disc 2. Titles beginning with catalog markup (`*`, `~`,
+  `---`) have it removed, with a note.
+- **Tests:** MusicBrainz response parsing (exact, TOC match, CD stub,
+  multi-disc releases), retries and give-up, CD-TEXT parsing, fallback
+  order, drafts read identically by the legacy parser; end to end against
+  a local stand-in for MusicBrainz (including one that's down), with a
+  scripted editor, re-edit, quit, Ctrl-C and resume.

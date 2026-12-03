@@ -9,8 +9,8 @@ import sys
 from discjockey.config import Config, ConfigError
 
 LEGACY_COMMANDS = {
-    'ident': 'Look up a disc and write a catalog draft (legacy)',
-    'intake': 'ident, edit, then rip (legacy)',
+    'legacy-ident': 'The old ident, for comparison (until cutover)',
+    'legacy-intake': 'The old intake, for comparison (until cutover)',
     'legacy-rip': 'The old rip, for comparison (until cutover)',
     'legacy-rename': 'The old rename, for comparison (until cutover)',
     'legacy-catalog': 'The old catalog command, for comparison',
@@ -85,6 +85,33 @@ def build_parser():
     c.add_argument('--stdout', action='store_true',
                    help='print it instead of writing it')
     c.add_argument('--extension', default='.flac')
+
+    def lookup_options(p):
+        p.add_argument('--offline', action='store_true',
+                       help="don't ask MusicBrainz (CD-TEXT and "
+                            'placeholders only)')
+        p.add_argument('--no-meta', dest='meta', action='store_false',
+                       help='leave ~r/~a lines out of the draft')
+
+    i = sub.add_parser('ident', parents=[sub_common],
+                       help='identify the disc in the drive; with ALBUM, '
+                            'write a draft catalog for it')
+    i.add_argument('album', nargs='?',
+                   help='write the draft to this catalog path (without it: '
+                        'just print the draft, write nothing)')
+    i.add_argument('discs', nargs='?', type=int, default=1,
+                   help='number of discs (default 1)')
+    i.add_argument('--force', action='store_true',
+                   help='replace an existing catalog file')
+    lookup_options(i)
+
+    it = sub.add_parser('intake', parents=[sub_common],
+                        help='identify and rip each disc, edit the draft '
+                             'catalog, publish')
+    it.add_argument('album')
+    it.add_argument('discs', nargs='?', type=int, default=1,
+                    help='number of discs (default 1)')
+    lookup_options(it)
 
     st = sub.add_parser('stage', parents=[sub_common],
                         help='rip the inserted disc into local staging')
@@ -193,6 +220,23 @@ def dispatch(args, config, parser) -> int:
         from discjockey.library_commands import make_catalog
         return make_catalog(config, args.album.strip('/'), force=args.force,
                             to_stdout=args.stdout, extension=args.extension)
+
+    if args.command == 'ident':
+        from discjockey import intake
+        if args.discs < 1:
+            parser.error('discs must be at least 1')
+        if not args.album:
+            return intake.peek(config, offline=args.offline, meta=args.meta)
+        return intake.ident(config, args.album.strip('/'), args.discs,
+                            force=args.force, offline=args.offline,
+                            meta=args.meta)
+
+    if args.command == 'intake':
+        from discjockey import intake
+        if args.discs < 1:
+            parser.error('discs must be at least 1')
+        return intake.intake(config, args.album.strip('/'), args.discs,
+                             offline=args.offline, meta=args.meta)
 
     if args.command == 'stage':
         from discjockey.ripper.commands import stage

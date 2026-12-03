@@ -136,6 +136,12 @@ def check_rip_tools(config: Config):
                else Check(s, WARN, 'eject', 'not found; discs won\'t be '
                           'ejected automatically', tools.install_hint('eject')))
         sleeper = 'systemd-inhibit'
+    p = tools.find('cd-info', config)
+    yield (Check(s, OK, 'cd-info', f'{p} (reads CD-TEXT when MusicBrainz '
+                 'has no match)') if p
+           else Check(s, WARN, 'cd-info', 'not found; CD-TEXT won\'t be '
+                      'used as a fallback for disc lookup',
+                      tools.install_hint('cd-info')))
     p = tools.find(sleeper, config)
     yield (Check(s, OK, sleeper, f'{p} (prevents sleep during rips)') if p
            else Check(s, WARN, sleeper, 'not found; the machine may sleep '
