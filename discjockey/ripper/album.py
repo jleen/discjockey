@@ -135,14 +135,33 @@ def finish(album, music_root, out, s):
     return EXIT_OK
 
 
+def find_staged(album, number, staging, wanted):
+    """A fully staged copy of this disc, if we can tell which one it is
+    without the disc: one bound to this album and disc number (by an
+    earlier `dj rip` or `dj intake`), or one whose ID the catalog pins with
+    `~discid` (say, staged by `dj stage`)."""
+    def complete(d):
+        return d is not None and all(d.is_done(t) for t in wanted)
+    bound = staging.find_bound(album.path, number)
+    if complete(bound):
+        return bound
+    for d, code, value in album.directives:
+        if d == number and code == '~discid':
+            staged = staging.disc(value.strip())
+            if complete(staged):
+                staged.set(album=album.path, disc_number=number, bound=now())
+                return staged
+    return None
+
+
 def do_disc(config, album, number, total, staging, music_root, preserve,
             reporter, out, s, allow_wrong_length, eject, drive):
     label = f'disc {number} of {total}' if total > 1 else 'the disc'
     disc = album.discs[number - 1]
     wanted = [t.disc_position for t in disc.tracks]
 
-    staged = staging.find_bound(album.path, number)
-    if not (staged and all(staged.is_done(t) for t in wanted)):
+    staged = find_staged(album, number, staging, wanted)
+    if not staged:
         try:
             engine, ripper_path = tools.ripper(config)
             flac = tools.require('flac', config)

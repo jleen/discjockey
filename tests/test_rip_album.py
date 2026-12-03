@@ -329,3 +329,25 @@ def test_staging_gc(e):
     staged.set(published='2020-01-01T00:00:00+00:00')
     assert staging.gc(1) == [staged.discid]
     assert staging.discs() == []
+
+
+def test_discid_pin_finds_disc_staged_by_dj_stage(e):
+    """A disc staged with `dj stage` (no album binding) publishes without
+    being reinserted when the catalog pins its ID."""
+    from discjockey.ripper.toc import Toc, TocTrack
+    r = e.dj('stage')
+    assert r.returncode == 0, r.stdout + r.stderr
+    did = Toc(tuple(TocTrack(*t) for t in DISC1)).discid
+    e.write_catalog(f'~discid {did}\n' + SINGLE)
+    e.insert([[1, 0, 10]])                    # some other disc in the drive
+    r = e.dj('rip', ALBUM)
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert 'already ripped; publishing it (no disc needed)' in r.stdout
+    assert e.rips() == [1, 2, 3, 4]           # only the dj stage rips
+    assert '2.2 II. Adagio.flac' in e.files()
+
+    # Without the pin, the drive has to say which disc it is.
+    e.write_catalog(SINGLE.replace('Prelude', 'Overture'))
+    shutil.rmtree(e.album_dir)
+    r = e.dj('rip', ALBUM)                    # binding from the run above
+    assert r.returncode == 0 and 'no disc needed' in r.stdout
