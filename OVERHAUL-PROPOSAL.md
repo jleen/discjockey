@@ -195,7 +195,7 @@ Each phase ends with green CI and a short note from me. You review at whatever g
 - CI, the transcode hash pin and golden test, catalog compatibility tests written against the *current* code.
 - Hardware capture script.
 
-**Phase 1: foundations**
+**Phase 1: foundations.** *Done; see the notes after this list.*
 - New package layout and CLI skeleton (`dj <subcommand>`), the config system (`config show`, `config migrate`), tool discovery, `dj doctor`.
 - `discjockey/catalog/`: the ported parser and filename generator, proven equivalent; `dj catalog audit`.
 
@@ -238,3 +238,28 @@ Each phase ends with green CI and a short note from me. You review at whatever g
 7. **Transcode:** the golden test follows your cron, as described in section 7.
 8. **Suspect tracks:** publish with a loud warning.
 9. **Staging space:** fine.
+
+---
+
+## 11. Notes from phases 0 and 1
+
+- **Hardware findings** are in `tests/fixtures/captures/README.md`. The ones
+  that change the design: (a) the two engines number their events
+  differently, so events are parsed by name; (b) neither engine handles
+  Ctrl-C (both die and leave a partial WAV); (c) the disc ID is computed
+  from the TOC, so libdiscid isn't needed (verified against your disc);
+  (d) on macOS, the ripper gets `-d /dev/rdiskN` from `drutil`.
+- **Package layout:** the old rip machinery now lives in
+  `discjockey/legacy/` (moved verbatim, apart from import paths). `dj rip`,
+  `rename`, `ident`, `intake` and `catalog` still run it until their
+  replacements land.
+- **New modules:** `catalog/` (pure parser and naming, proven equivalent to
+  the old code), `config.py`, `tools.py`, `doctor.py`, `audit.py`, `cli.py`.
+  `largo` now uses `catalog/`.
+- **`requires-python` is now 3.11** (for `tomllib`). transcode is
+  unaffected; its golden test runs on 3.11 and 3.13 in CI.
+- **Found by `dj audit`:** the legacy `dj catalog` copies existing filenames
+  (number prefix included, e.g. `1 One`) into the catalog, so renaming
+  against it would produce `1 1 One.flac`. The port in phase 3 will strip
+  the prefix.
+

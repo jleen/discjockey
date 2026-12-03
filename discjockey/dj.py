@@ -1,30 +1,50 @@
 import sys
 
+# Commands still served by the legacy implementation (discjockey/legacy/).
+# Each moves to the new CLI as its replacement lands.
+LEGACY = ('catalog', 'ident', 'intake', 'rename', 'rip')
+
+
 def main():
-    cmd, *sys.argv[1:] = sys.argv[1:]
-    if cmd == 'beautify':
-        from . import beautify
-        beautify.cosmetize()
-    elif cmd == 'catalog':
-        from . import catalog
-        catalog.catalog()
-    elif cmd == 'ident':
-        from . import ident
-        ident.ident()
-    elif cmd == 'intake':
-        from . import fit
-        fit.fit()
-    elif cmd == 'rename':
-        from . import rip
-        rip.rename()
-    elif cmd == 'rip':
-        from . import rip
-        rip.rip()
-    elif cmd == 'transcode':
+    cmd = sys.argv[1] if len(sys.argv) > 1 else None
+
+    if cmd == 'transcode':
+        # Frozen: dispatch exactly as the original dj.py did. transcode
+        # parses the remaining arguments itself and imports nothing else.
+        cmd, *sys.argv[1:] = sys.argv[1:]
         from . import transcode
         transcode.transcode()
-    else:
-        raise Exception('Unknown command ' + cmd)
+        return
+
+    if cmd == 'beautify':
+        cmd, *sys.argv[1:] = sys.argv[1:]
+        from . import beautify
+        beautify.cosmetize()
+        return
+
+    if cmd in LEGACY:
+        # The legacy modules parse sys.argv (minus the command) at import.
+        cmd, *sys.argv[1:] = sys.argv[1:]
+        if cmd == 'catalog':
+            from .legacy import catalog
+            catalog.catalog()
+        elif cmd == 'ident':
+            from .legacy import ident
+            ident.ident()
+        elif cmd == 'intake':
+            from .legacy import fit
+            fit.fit()
+        elif cmd == 'rename':
+            from .legacy import rip
+            rip.rename()
+        elif cmd == 'rip':
+            from .legacy import rip
+            rip.rip()
+        return
+
+    from .cli import main as cli_main
+    sys.exit(cli_main(sys.argv[1:]))
+
 
 if __name__ == '__main__':
     main()

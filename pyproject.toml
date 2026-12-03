@@ -5,7 +5,7 @@ description = ""
 authors = [
     { name = "John Leen", email = "jleen@saturnvalley.org" }
 ]
-requires-python = ">=3.9"
+requires-python = ">=3.11"
 dependencies = [
     "discid ==1.2.0",
     "musicbrainzngs ==0.7.1"

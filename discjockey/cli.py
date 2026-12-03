@@ -1,0 +1,140 @@
+"""The `dj` command line (everything except `dj transcode` and the
+not-yet-replaced legacy commands, which dj.py dispatches directly)."""
+
+from __future__ import annotations
+
+import argparse
+import sys
+
+from discjockey.config import Config, ConfigError
+
+LEGACY_COMMANDS = {
+    'rip': 'Rip a disc using a catalog file (legacy implementation)',
+    'rename': 'Rename/retag an album to match its catalog (legacy)',
+    'ident': 'Look up a disc and write a catalog draft (legacy)',
+    'intake': 'ident, edit, then rip (legacy)',
+    'catalog': 'Create a catalog file from an album directory (legacy)',
+}
+
+
+def common_options(default):
+    """Global options, accepted before or after the command name."""
+    common = argparse.ArgumentParser(add_help=False)
+    common.add_argument('--config', metavar='PATH', default=default,
+                        help='config file (default $DJ_CONFIG or '
+                             '~/.config/discjockey/config.toml)')
+    common.add_argument('--set', metavar='KEY=VALUE', action='append',
+                        default=default, help='override a setting, e.g. '
+                        '--set paths.music=/Volumes/Music')
+    common.add_argument('--music', metavar='DIR', default=default,
+                        help='shorthand for --set paths.music=DIR')
+    common.add_argument('--catalog', metavar='DIR', default=default,
+                        help='shorthand for --set paths.catalog=DIR')
+    return common
+
+
+def build_parser():
+    parser = argparse.ArgumentParser(
+        prog='dj', description='Manage the music collection.',
+        parents=[common_options(None)],
+        epilog='Legacy commands (until replaced): ' + ', '.join(
+            sorted(LEGACY_COMMANDS)) + '. Also: dj transcode (own flags), '
+            'dj beautify (stdin filter).')
+    sub_common = common_options(argparse.SUPPRESS)
+    sub = parser.add_subparsers(dest='command', metavar='COMMAND')
+
+    p = sub.add_parser('config', parents=[sub_common], help='show or migrate configuration')
+    csub = p.add_subparsers(dest='config_command', metavar='ACTION')
+    csub.add_parser('show', parents=[sub_common], help='effective settings and where each '
+                    'came from')
+    csub.add_parser('path', parents=[sub_common], help='print the config file path')
+    m = csub.add_parser('migrate', parents=[sub_common], help='convert a legacy ~/.djrc')
+    m.add_argument('--djrc', metavar='PATH',
+                   help='legacy file (default $DJRC or ~/.djrc)')
+    m.add_argument('--write', action='store_true',
+                   help='write to the config path (refuses to overwrite)')
+
+    sub.add_parser('doctor', parents=[sub_common], help='check this machine is ready to rip')
+
+    a = sub.add_parser('audit', parents=[sub_common], help='check catalogs against the parser '
+                       'and the music library')
+    a.add_argument('paths', nargs='*', metavar='PATH',
+                   help='catalog files or subtrees, relative to the catalog '
+                        'root (default: everything)')
+    a.add_argument('--extension', default='.flac')
+    a.add_argument('--no-music', action='store_true',
+                   help='only check parsing, not album directories')
+    a.add_argument('-v', '--verbose', action='store_true',
+                   help='also list OK albums and albums not yet ripped')
+    return parser
+
+
+def load_config(args) -> Config:
+    overrides = {}
+    for item in args.set or []:
+        if '=' not in item:
+            raise ConfigError(f'--set expects KEY=VALUE, got {item!r}')
+        key, value = item.split('=', 1)
+        overrides[key.strip()] = value
+    if args.music:
+        overrides['paths.music'] = args.music
+    if args.catalog:
+        overrides['paths.catalog'] = args.catalog
+    return Config.load(args.config, overrides)
+
+
+def main(argv=None) -> int:
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    if not args.command:
+        parser.print_help()
+        return 0
+    try:
+        config = load_config(args)
+        return dispatch(args, config, parser)
+    except ConfigError as e:
+        print(f'dj: config error: {e}', file=sys.stderr)
+        return 2
+
+
+def dispatch(args, config, parser) -> int:
+    from discjockey import config as cfg
+
+    if args.command == 'config':
+        if args.config_command == 'path':
+            print(config.path)
+        elif args.config_command == 'migrate':
+            djrc = (cfg.Path(args.djrc) if args.djrc
+                    else cfg.legacy_djrc_path())
+            if not djrc.exists():
+                print(f'dj: {djrc} not found', file=sys.stderr)
+                return 1
+            text = cfg.migrate_djrc(djrc)
+            if args.write:
+                if config.path.exists():
+                    print(f'dj: {config.path} already exists; not '
+                          'overwriting. The migrated config is:\n',
+                          file=sys.stderr)
+                    print(text)
+                    return 1
+                config.path.parent.mkdir(parents=True, exist_ok=True)
+                config.path.write_text(text, encoding='utf-8')
+                print(f'Wrote {config.path}. Review it, then run '
+                      '`dj doctor`.')
+            else:
+                print(text)
+        else:
+            print(cfg.show(config))
+        return 0
+
+    if args.command == 'doctor':
+        from discjockey.doctor import doctor
+        return doctor(config)
+
+    if args.command == 'audit':
+        from discjockey.audit import audit
+        music = None if args.no_music else config.get('paths.music')
+        return audit(config.require('paths.catalog'), music, args.paths,
+                     extension=args.extension, verbose=args.verbose)
+
+    parser.error(f'unknown command {args.command}')
