@@ -2,6 +2,11 @@
 
 A catalog file lives at <catalog root>/<Genre>/<Collection>/.../<Album> and
 describes the album directory at the same relative path under the music root.
+The path supplies default metadata: genre from the first component, artist
+from the parent of the album, album from the last component. A two-level
+path (<Genre>/<Album>, e.g. Arbitrary/Novelty Song) has no artist component,
+so ARTIST is left unset unless the catalog provides `~r`. A catalog file at
+the root of the catalog tree is an error.
 This module is a pure library: no config, no I/O beyond what the caller
 passes in, no subprocesses. It must reproduce the legacy naming scheme
 exactly, because 20 years of album directories depend on it.
@@ -52,7 +57,7 @@ class Track:
     track_num: int        # position within its set; 0 for standalone tracks
     set_name: str | None  # sanitized name of the enclosing set, if any
     genre: str
-    artist: str
+    artist: str | None    # None: no artist known (two-level path, no ~r)
     album: str
     disc: int             # 1-based disc number
     disc_position: int    # 1-based track number on the physical disc
@@ -60,9 +65,10 @@ class Track:
     filename: str         # e.g. "03.02 Andante.flac"
 
     def tags(self) -> dict[str, str]:
-        return {'GENRE': self.genre, 'ARTIST': self.artist,
+        tags = {'GENRE': self.genre, 'ARTIST': self.artist,
                 'ALBUM': self.album, 'TITLE': self.title,
                 'TRACKNUMBER': str(self.linear_num)}
+        return {k: v for k, v in tags.items() if v is not None}
 
 
 @dataclass(frozen=True)
@@ -144,13 +150,18 @@ def playlist_filename(name, set_num, max_track, max_set):
         + PLAYLIST_EXTENSION
 
 
-def dissect_album_path(album_path: str) -> tuple[str, str, str]:
-    """Default (genre, artist, album) from Genre/.../Collection/Album."""
+def dissect_album_path(album_path: str) -> tuple[str, str | None, str]:
+    """Default (genre, artist, album) from Genre/.../Collection/Album.
+
+    Genre/Album (two levels) has no artist component: artist is None.
+    """
     comps = album_path.split(os.path.sep)
-    if len(comps) < 3:
+    if len(comps) < 2:
         raise CatalogError(
-            f'Album path {album_path} should be Genre/Collection/Album '
-            'or deeper')
+            f'Album path {album_path} should be Genre/Album or deeper '
+            '(catalog files cannot live at the root of the catalog)')
+    if len(comps) == 2:
+        return comps[0], None, comps[1]
     return comps[0], comps[-2], comps[-1]
 
 

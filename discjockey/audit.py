@@ -89,6 +89,12 @@ def audit_one(catalog_root, music_root, album_path, extension) -> Result:
     except CatalogError as e:
         new_error = e
 
+    if (legacy_error and not new_error
+            and len(album_path.split(os.path.sep)) == 2):
+        # Two-level paths (Genre/Album) are new: legacy rejects them, so
+        # there is nothing to compare against.
+        legacy_error = None
+        old = new
     if legacy_error or new_error:
         if legacy_error and new_error:
             return Result(album_path, 'unparseable', [str(new_error)])

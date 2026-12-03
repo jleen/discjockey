@@ -68,3 +68,17 @@ def test_report_and_exit_code(tmp_path):
     out = io.StringIO()
     assert audit(cat, music, out=out) == 0
     assert 'Checked 1 catalog files: 1 ok.' in out.getvalue()
+
+
+def test_two_level_catalog_is_audited(tmp_path):
+    cat_root, music_root = tmp_path / 'catalog', tmp_path / 'music'
+    (cat_root / 'Arbitrary').mkdir(parents=True)
+    (cat_root / 'Arbitrary' / 'Odd').write_text('One\n', encoding='utf-8')
+    (music_root / 'Arbitrary' / 'Odd').mkdir(parents=True)
+    for f in ['1 One.flac', '0 Odd.m3u']:
+        (music_root / 'Arbitrary' / 'Odd' / f).write_bytes(b'')
+    assert audit_one(str(cat_root), str(music_root), 'Arbitrary/Odd',
+                     '.flac').status == 'ok'
+    (cat_root / 'Loose').write_text('One\n', encoding='utf-8')
+    assert audit_one(str(cat_root), str(music_root), 'Loose',
+                     '.flac').status == 'unparseable'

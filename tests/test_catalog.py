@@ -116,9 +116,25 @@ def test_metadata_without_value_is_an_error():
         catalog.parse('One\n~g\n', ALBUM_PATH, source='cat')
 
 
-def test_shallow_album_path_is_an_error():
-    with pytest.raises(CatalogError):
-        catalog.parse('One\n', 'Rock/Album')
+def test_root_level_catalog_is_an_error():
+    with pytest.raises(CatalogError, match='root of the catalog'):
+        catalog.parse('One\n', 'Album')
+
+
+def test_two_level_path_has_no_default_artist():
+    album = catalog.parse('One\n* Set\nA\n', 'Arbitrary/Odd Thing')
+    t = album.tracks[0]
+    assert (t.genre, t.artist, t.album) == ('Arbitrary', None, 'Odd Thing')
+    assert 'ARTIST' not in t.tags()
+    assert t.tags()['ALBUM'] == 'Odd Thing'
+    assert album.master.filename == '0.0 Odd Thing.m3u'
+    assert [t.filename for t in album.tracks] == ['1.0 One.flac',
+                                                  '2.1 A.flac']
+
+
+def test_two_level_path_with_explicit_artist():
+    album = catalog.parse('~r Weird Al\nOne\n', 'Arbitrary/Odd Thing')
+    assert album.tracks[0].tags()['ARTIST'] == 'Weird Al'
 
 
 def test_expected_files():
