@@ -199,7 +199,7 @@ Each phase ends with green CI and a short note from me. You review at whatever g
 - New package layout and CLI skeleton (`dj <subcommand>`), the config system (`config show`, `config migrate`), tool discovery, `dj doctor`.
 - `discjockey/catalog/`: the ported parser and filename generator, proven equivalent; `dj catalog audit`.
 
-**Phase 2: rip engine**
+**Phase 2: rip engine.** *Code done; awaiting a real-drive test of `dj stage` on each machine.*
 - Drive abstraction (Linux: ioctl drive status, no cd-discid; Mac: drutil/diskutil), `-e` parser, staging with `disc.json`, live progress (`rich`), suspect detection and summary, retry policy, SIGINT handling, sleep inhibition, fake cdparanoia, crash-point sweep.
 
 **Phase 3: publish and rename**
@@ -262,4 +262,28 @@ Each phase ends with green CI and a short note from me. You review at whatever g
   (number prefix included, e.g. `1 One`) into the catalog, so renaming
   against it would produce `1 1 One.flac`. The port in phase 3 will strip
   the prefix.
+
+## 12. Notes from phase 2
+
+- **`dj stage`** rips the inserted disc into local staging
+  (`<staging>/<discid>/NN.flac` plus `disc.json`). Re-running it with the
+  same disc resumes; finished tracks are never re-ripped. **`dj status`**
+  lists staged discs. Publishing into the music library (with catalog
+  names and tags) is phase 3; until then `dj rip` is still the legacy one.
+- **Exit codes:** 0 all good; 3 everything staged but some tracks suspect;
+  1 some tracks failed (the disc isn't ejected); 130 interrupted
+  (Ctrl-C or SIGTERM: partial files are removed, finished tracks kept);
+  2 setup problem (missing tool, no drive).
+- **Suspect vs repaired:** a track is *suspect* only if paranoia reported
+  skipped sectors (it gave up). Corrections and other repairs are counted
+  and shown, but don't make a track suspect. A suspect track is retried up
+  to `rip.retry_suspect` times; the attempt with the fewest skips is kept.
+  A failed attempt (ripper error, short output) is retried the same way.
+- **Every FLAC is encoded with `flac --verify`.** Staged FLACs are untagged:
+  tags are written at publish time from the catalog.
+- **Tests:** the parsers are checked against the real captured logs; the
+  fake ripper (`tests/fake_paranoia.py`) can inject skips, corrections,
+  mid-track failures and slowness; a crash sweep interrupts every step of
+  every track and requires resume to produce exactly the uninterrupted
+  result; `dj stage` is tested end to end with real SIGINT and SIGTERM.
 

@@ -56,6 +56,16 @@ def build_parser():
 
     sub.add_parser('doctor', parents=[sub_common], help='check this machine is ready to rip')
 
+    st = sub.add_parser('stage', parents=[sub_common],
+                        help='rip the inserted disc into local staging')
+    st.add_argument('--tracks', metavar='LIST',
+                    help='only these tracks, e.g. 1,3-5 (default: all)')
+    st.add_argument('--no-eject', dest='eject', action='store_false',
+                    help="don't eject the disc when done")
+
+    sub.add_parser('status', parents=[sub_common],
+                   help='list discs in local staging')
+
     a = sub.add_parser('audit', parents=[sub_common], help='check catalogs against the parser '
                        'and the music library')
     a.add_argument('paths', nargs='*', metavar='PATH',
@@ -136,5 +146,13 @@ def dispatch(args, config, parser) -> int:
         music = None if args.no_music else config.get('paths.music')
         return audit(config.require('paths.catalog'), music, args.paths,
                      extension=args.extension, verbose=args.verbose)
+
+    if args.command == 'stage':
+        from discjockey.ripper.commands import stage
+        return stage(config, tracks=args.tracks, eject=args.eject)
+
+    if args.command == 'status':
+        from discjockey.ripper.commands import status
+        return status(config)
 
     parser.error(f'unknown command {args.command}')
