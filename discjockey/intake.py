@@ -58,14 +58,17 @@ def make_identifier(config, device, offline=False):
     return ident
 
 
-def report_lookup(lookup, number, total, out, s):
+def report_lookup(lookup, number, total, out, s, peek=False):
     label = f'Disc {number}: ' if total > 1 else ''
     what = ' - '.join(x for x in (lookup.artist, lookup.title) if x) or \
         '(untitled)'
     print(f'{label}{s.bold(what)}  ' + s.dim(
         f'{plural(len(lookup.tracks), "track")}, from '
         f'{SOURCE_LABEL[lookup.source]}'), file=out)
-    if lookup.media and lookup.media > 1 and lookup.medium:
+    if peek and lookup.media and lookup.media > 1 and lookup.medium:
+        lookup.notes.append(f'This is disc {lookup.medium} of '
+                            f'{lookup.media} in the MusicBrainz release')
+    elif lookup.media and lookup.media > 1 and lookup.medium:
         if lookup.medium != number:
             lookup.notes.append(f'MusicBrainz says this is disc '
                                 f'{lookup.medium} of {lookup.media}')
@@ -112,7 +115,7 @@ def peek(config, offline=False, meta=True, out=sys.stdout) -> int:
     except KeyboardInterrupt:
         return EXIT_INTERRUPTED
     lookup = make_identifier(config, drive.ripper_device(), offline)(toc)
-    report_lookup(lookup, 1, 1, err, s)
+    report_lookup(lookup, 1, 1, err, s, peek=True)
     print(file=err)
     out.write(draft([(toc, lookup)], meta=meta))
     return EXIT_OK

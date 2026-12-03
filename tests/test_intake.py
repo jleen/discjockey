@@ -303,3 +303,10 @@ def test_dj_eject(e):
     e.env['DJ_FAKE_DRIVE_LOG'] = str(e.tmp / 'drive.log')
     assert e.dj('eject').returncode == 0
     assert (e.tmp / 'drive.log').read_text() == 'eject\n'
+
+
+def test_peek_describes_position_in_release(e, mbz):
+    mbz.add(DISC1, TITLES1, position=1, media=4)
+    r = e.dj('ident')
+    assert 'This is disc 1 of 4 in the MusicBrainz release' in r.stderr
+    assert 'you asked for' not in r.stderr
