@@ -8,7 +8,8 @@ authors = [
 requires-python = ">=3.11"
 dependencies = [
     "discid ==1.2.0",
-    "musicbrainzngs ==0.7.1"
+    "musicbrainzngs ==0.7.1",
+    "mutagen>=1.47",
 ]
 
 [build-system]
@@ -24,7 +25,6 @@ sleepless = 'discjockey.legacy.sleepless:sleepless'
 [dependency-groups]
 dev = [
     "pytest>=8",
-    "mutagen>=1.47",
     "hypothesis>=6",
 ]
 

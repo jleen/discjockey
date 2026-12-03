@@ -152,16 +152,27 @@ def rip_track(disc: StagedDisc, paranoia: Paranoia, flac, track, retries,
 
 def rip_disc(*, drive, paranoia: Paranoia, flac, staging: Staging,
              engine_name, tracks=None, retries=2, reporter=None,
-             eject=True, checkpoint=None) -> DiscReport:
+             eject=True, checkpoint=None, annotate=None,
+             expect=None) -> DiscReport:
     """Rip the inserted disc into staging. Raises RipInterrupted on
-    Ctrl-C (partial files are removed; finished tracks are kept)."""
+    Ctrl-C (partial files are removed; finished tracks are kept).
+
+    `expect(toc)` may raise to reject the disc before anything is written,
+    or return a narrowed list of tracks; `annotate` fields are recorded in
+    disc.json."""
     reporter = reporter or Reporter()
     checkpoint = checkpoint or (lambda point, track: None)
 
     drive.prepare()
     toc = paranoia.query()
-    disc = staging.open(toc, engine_name)
     wanted = list(tracks) if tracks else [t.number for t in toc.tracks]
+    if expect:
+        narrowed = expect(toc)
+        if narrowed is not None:
+            wanted = list(narrowed)
+    disc = staging.open(toc, engine_name)
+    if annotate:
+        disc.set(**annotate)
     unknown = [t for t in wanted if t not in {x.number for x in toc.tracks}]
     if unknown:
         raise ValueError(f'Disc has no track(s) {unknown}')

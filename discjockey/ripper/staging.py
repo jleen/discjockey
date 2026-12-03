@@ -136,6 +136,33 @@ class Staging:
         disc.save()
         return disc
 
+    def find_bound(self, album_path, disc_number) -> StagedDisc | None:
+        """The staged disc recorded as disc `disc_number` of an album."""
+        matches = [d for d in self.discs()
+                   if d.state.get('album') == album_path
+                   and d.state.get('disc_number') == disc_number]
+        matches.sort(key=lambda d: d.state.get('bound', ''))
+        return matches[-1] if matches else None
+
+    def gc(self, days) -> list[str]:
+        """Delete discs that were published more than `days` days ago."""
+        import shutil
+        removed = []
+        cutoff = datetime.datetime.now().astimezone() - \
+            datetime.timedelta(days=days)
+        for disc in self.discs():
+            published = disc.state.get('published')
+            if not published:
+                continue
+            try:
+                when = datetime.datetime.fromisoformat(published)
+            except ValueError:
+                continue
+            if when < cutoff:
+                shutil.rmtree(disc.dir)
+                removed.append(disc.discid)
+        return removed
+
     def discs(self):
         if not self.root.is_dir():
             return []

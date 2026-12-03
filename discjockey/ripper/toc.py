@@ -52,6 +52,10 @@ class Toc:
         return self.tracks[-1].number
 
     @property
+    def audio_sectors(self) -> int:
+        return sum(t.length for t in self.tracks)
+
+    @property
     def leadout(self) -> int:
         t = self.tracks[-1]
         return t.begin + t.length

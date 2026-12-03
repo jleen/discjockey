@@ -69,7 +69,7 @@ class TerminalReporter(Reporter):
         toc = disc.toc
         total = sum(toc.track(t).length for t in wanted)
         self._print(self.s.bold(f'Disc {disc.discid}') + self.s.dim(
-            f'  {plural(len(toc), "track")}, {fmt_duration(toc.leadout)}'))
+            f'  {plural(len(toc), "track")}, {fmt_duration(toc.audio_sectors)}'))
         self._print(self.s.dim(f'Staging in {disc.dir}'))
         done = len(wanted) - len(pending)
         if done:

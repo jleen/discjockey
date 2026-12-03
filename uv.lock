@@ -24,12 +24,12 @@ source = { editable = "." }
 dependencies = [
     { name = "discid" },
     { name = "musicbrainzngs" },
+    { name = "mutagen" },
 ]
 
 [package.dev-dependencies]
 dev = [
     { name = "hypothesis" },
-    { name = "mutagen" },
     { name = "pytest" },
 ]
 
@@ -37,12 +37,12 @@ dev = [
 requires-dist = [
     { name = "discid", specifier = "==1.2.0" },
     { name = "musicbrainzngs", specifier = "==0.7.1" },
+    { name = "mutagen", specifier = ">=1.47" },
 ]
 
 [package.metadata.requires-dev]
 dev = [
     { name = "hypothesis", specifier = ">=6" },
-    { name = "mutagen", specifier = ">=1.47" },
     { name = "pytest", specifier = ">=8" },
 ]
 

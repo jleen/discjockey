@@ -199,10 +199,10 @@ Each phase ends with green CI and a short note from me. You review at whatever g
 - New package layout and CLI skeleton (`dj <subcommand>`), the config system (`config show`, `config migrate`), tool discovery, `dj doctor`.
 - `discjockey/catalog/`: the ported parser and filename generator, proven equivalent; `dj catalog audit`.
 
-**Phase 2: rip engine.** *Code done; awaiting a real-drive test of `dj stage` on each machine.*
+**Phase 2: rip engine.** *Done; `dj stage` tested on both machines.*
 - Drive abstraction (Linux: ioctl drive status, no cd-discid; Mac: drutil/diskutil), `-e` parser, staging with `disc.json`, live progress (`rich`), suspect detection and summary, retry policy, SIGINT handling, sleep inhibition, fake cdparanoia, crash-point sweep.
 
-**Phase 3: publish and rename**
+**Phase 3: publish and rename.** *Code done; awaiting a real-hardware test of `dj rip`, `dj rename` and `dj catalog`. See the notes after this list.*
 - Planner, atomic publish, transactional rename with journal, roll forward and rollback, `dj status`.
 - Port `largo` and `decamp` (Bandcamp import) to the new catalog module.
 
@@ -287,3 +287,59 @@ Each phase ends with green CI and a short note from me. You review at whatever g
   every track and requires resume to produce exactly the uninterrupted
   result; `dj stage` is tested end to end with real SIGINT and SIGTERM.
 
+
+## 13. Notes from phase 3
+
+- **`dj rip <album>`** is now the new one (the old one is `dj legacy-rip`
+  until cutover). It rips each disc into staging, then publishes it:
+  catalog names and tags, playlists, and a `.dj-rip.json` in the album
+  directory recording each track's rip status. Before ripping, it checks
+  the disc against the catalog (track count; a `~discid` line if present;
+  whether it's another disc of the same album you've already ripped). Use
+  `--allow-wrong-length` to rip just the tracks the catalog covers.
+- **Multi-disc albums** prompt for each disc in turn. Insert the wrong one
+  and it says which disc that is, ejects, and waits. `TRACKNUMBER` keeps
+  counting across discs.
+- **Publishing never needs the disc.** If the library is unreachable
+  (SMB down), the rip stays in staging. Rerun `dj rip <album>` with any
+  disc in the drive, or none, and it publishes what's staged without
+  re-ripping. A second run on a finished album changes nothing.
+- **Publishing is crash-safe:** each file is tagged locally, copied to a
+  hidden `.dj-partial-*` name, fsynced, and renamed into place. Before
+  writing anything it refuses to overwrite a library file with different
+  audio. If the catalog changed since the last publish, existing files are
+  retagged in place rather than copied again.
+- **Suspect tracks** are published with a warning, listed at the end, and
+  `dj rip` exits 3 (and keeps exiting 3 for that album, since the status is
+  recorded). A failed track blocks publishing that disc (exit 1). Rerun
+  to retry it.
+- **Staging cleanup:** discs published more than `rip.keep_staging_days`
+  (14) days ago are deleted at the start of each `dj rip`. `dj status` shows
+  which album and disc each staged disc belongs to and whether it's been
+  published.
+- **`dj rename <album>`** is transactional. It validates everything first
+  (file count, that every file is a readable FLAC, `--verify` for a full
+  decode) and changes nothing if any check fails. It writes a journal
+  (`.dj-rename.json`) and works in phases: retag, move to temporary names,
+  move to final names, playlists. After a crash or a lost network,
+  `dj rename` finishes the job and `dj rename --rollback` restores the old
+  names, tags and playlists exactly. `-n`/`--dry-run` shows the plan. Only
+  playlists that we generate (`N.N Name.m3u`) are touched; your own
+  playlists stay. `.dj-rip.json` entries follow the renames.
+- **`dj catalog <album>`** rebuilds a catalog file from an album directory.
+  It strips number prefixes (the legacy bug from section 11), recovers set
+  names from playlists, takes titles from `TITLE` tags when the filename is
+  a sanitized form of the tag (bringing back `:` and `/`), emits
+  `~g`/`~r`/`~a` only where tags differ from the path, and warns if the
+  result wouldn't reproduce the filenames. It won't overwrite an existing
+  catalog without `--force`; `--stdout` just prints.
+- **Tags:** publish and rename both clear everything except
+  `tags.preserve` (default `REPLAYGAIN_*`) and write the catalog tags.
+  Two-level albums (`Arbitrary/Album`) get no `ARTIST` unless the catalog
+  has a `~r` line.
+- **Tests:** crash sweeps over every publish and rename checkpoint (rename
+  is tested both rolling forward and rolling back, including the
+  overlapping A→B, B→C case); `dj rip` end to end with the fake drive,
+  covering a multi-disc album with a wrong disc inserted, a library failure
+  followed by a disc-free publish, suspect and failed tracks, and Ctrl-C
+  with resume.

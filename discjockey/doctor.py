@@ -19,6 +19,7 @@ OK, WARN, FAIL, INFO = 'ok', 'warn', 'FAIL', 'info'
 SYMBOL = {OK: '✓', WARN: '!', FAIL: '✗', INFO: '·'}
 
 MIN_STAGING_FREE = 2 * 1024 ** 3
+DISC_BYTES = 450 * 1024 ** 2
 CDROM_DRIVE_STATUS = 0x5326
 CDS_NAMES = {0: 'no info', 1: 'no disc', 2: 'tray open',
              3: 'drive not ready', 4: 'disc OK'}
@@ -96,9 +97,15 @@ def check_paths(config: Config):
     else:
         free = shutil.disk_usage(existing).free
         detail = f'{staging} ({free / 1024 ** 3:.1f} GB free)'
+        days = config['rip.keep_staging_days']
         if free < MIN_STAGING_FREE:
             yield Check(s, WARN, 'paths.staging', detail,
                         'Each disc needs ~0.5 GB of local space while ripping')
+        elif days and free < 10 * 1024 ** 3:
+            yield Check(s, WARN, 'paths.staging', detail,
+                        f'Published discs are kept {days} days (~0.45 GB '
+                        f'each), so room for ~{int(free // DISC_BYTES)} '
+                        'discs. Consider a lower rip.keep_staging_days.')
         else:
             yield Check(s, OK, 'paths.staging', detail)
 

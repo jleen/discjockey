@@ -145,7 +145,10 @@ class MacDrive(Drive):
 
 
 class FakeDrive(Drive):
-    """For tests: always ready, eject does nothing."""
+    """For tests: always ready. If DJ_FAKE_DISC_QUEUE names a file holding
+    a JSON list of disc description files, each eject "inserts" the next
+    one by copying it over $FAKE_PARANOIA_DISC (see tests/fake_paranoia.py).
+    """
 
     def __init__(self, device=None):
         self.device = device
@@ -159,6 +162,17 @@ class FakeDrive(Drive):
 
     def eject(self):
         self.ejected += 1
+        queue = os.environ.get('DJ_FAKE_DISC_QUEUE')
+        target = os.environ.get('FAKE_PARANOIA_DISC')
+        if queue and target and os.path.exists(queue):
+            import json
+            import shutil
+            with open(queue) as f:
+                pending = json.load(f)
+            if pending:
+                shutil.copyfile(pending.pop(0), target)
+                with open(queue, 'w') as f:
+                    json.dump(pending, f)
 
 
 def open_drive(config) -> Drive:

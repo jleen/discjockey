@@ -97,10 +97,19 @@ def status(config, out=sys.stdout) -> int:
         suspect = [t for t in done
                    if disc.track_state(t)['status'] == 'suspect']
         line = (f'  {disc.discid}  {len(done)}/{len(toc)} tracks'
-                f'  {fmt_duration(toc.leadout)}  started '
+                f'  {fmt_duration(toc.audio_sectors)}  started '
                 f'{disc.state["created"][:16].replace("T", " ")}')
         if suspect:
             line += f'  {plural(len(suspect), "suspect track")} ' \
                     f'({", ".join(map(str, suspect))})'
         print(line, file=out)
+        state = disc.state
+        if state.get('album'):
+            where = f'    {state["album"]}, disc {state.get("disc_number", 1)}'
+            if state.get('published'):
+                where += (f'  published '
+                          f'{state["published"][:16].replace("T", " ")}')
+            else:
+                where += '  not yet published'
+            print(where, file=out)
     return 0

@@ -9,11 +9,11 @@ import sys
 from discjockey.config import Config, ConfigError
 
 LEGACY_COMMANDS = {
-    'rip': 'Rip a disc using a catalog file (legacy implementation)',
-    'rename': 'Rename/retag an album to match its catalog (legacy)',
     'ident': 'Look up a disc and write a catalog draft (legacy)',
     'intake': 'ident, edit, then rip (legacy)',
-    'catalog': 'Create a catalog file from an album directory (legacy)',
+    'legacy-rip': 'The old rip, for comparison (until cutover)',
+    'legacy-rename': 'The old rename, for comparison (until cutover)',
+    'legacy-catalog': 'The old catalog command, for comparison',
 }
 
 
@@ -55,6 +55,36 @@ def build_parser():
                    help='write to the config path (refuses to overwrite)')
 
     sub.add_parser('doctor', parents=[sub_common], help='check this machine is ready to rip')
+
+    r = sub.add_parser('rip', parents=[sub_common],
+                       help='rip an album described by a catalog file into '
+                            'the library')
+    r.add_argument('album', help='album path, e.g. Rock/Artist/Album')
+    r.add_argument('--allow-wrong-length', action='store_true',
+                   help='rip even if the disc has a different number of '
+                        'tracks than the catalog says')
+    r.add_argument('--no-eject', dest='eject', action='store_false')
+
+    rn = sub.add_parser('rename', parents=[sub_common],
+                        help='rename and retag an album to match its '
+                             'catalog (safely)')
+    rn.add_argument('album')
+    rn.add_argument('-n', '--dry-run', action='store_true',
+                    help='show what would change')
+    rn.add_argument('--rollback', action='store_true',
+                    help='undo an interrupted rename')
+    rn.add_argument('--verify', action='store_true',
+                    help='fully decode every file first (slow over SMB)')
+    rn.add_argument('--extension', default='.flac')
+
+    c = sub.add_parser('catalog', parents=[sub_common],
+                       help='create a catalog file from an album directory')
+    c.add_argument('album')
+    c.add_argument('--force', action='store_true',
+                   help='replace an existing catalog file')
+    c.add_argument('--stdout', action='store_true',
+                   help='print it instead of writing it')
+    c.add_argument('--extension', default='.flac')
 
     st = sub.add_parser('stage', parents=[sub_common],
                         help='rip the inserted disc into local staging')
@@ -146,6 +176,23 @@ def dispatch(args, config, parser) -> int:
         music = None if args.no_music else config.get('paths.music')
         return audit(config.require('paths.catalog'), music, args.paths,
                      extension=args.extension, verbose=args.verbose)
+
+    if args.command == 'rip':
+        from discjockey.ripper.album import rip_album
+        return rip_album(config, args.album.strip('/'),
+                         allow_wrong_length=args.allow_wrong_length,
+                         eject=args.eject)
+
+    if args.command == 'rename':
+        from discjockey.library_commands import rename
+        return rename(config, args.album.strip('/'), dry_run=args.dry_run,
+                      undo=args.rollback, verify=args.verify,
+                      extension=args.extension)
+
+    if args.command == 'catalog':
+        from discjockey.library_commands import make_catalog
+        return make_catalog(config, args.album.strip('/'), force=args.force,
+                            to_stdout=args.stdout, extension=args.extension)
 
     if args.command == 'stage':
         from discjockey.ripper.commands import stage
