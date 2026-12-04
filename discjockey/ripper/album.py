@@ -24,7 +24,7 @@ from discjockey.ripper.engine import RipInterrupted, rip_disc
 from discjockey.ripper.inhibit import prevent_sleep
 from discjockey.ripper.paranoia import NoDisc, Paranoia
 from discjockey.ripper.staging import Staging, now
-from discjockey.ripper.ui import Style, TerminalReporter, plural
+from discjockey.ripper.ui import CopyMeter, Style, TerminalReporter, plural
 
 EXIT_OK, EXIT_FAILED, EXIT_SETUP, EXIT_SUSPECT, EXIT_INTERRUPTED = \
     0, 1, 2, 3, 130
@@ -219,9 +219,13 @@ def do_disc(config, album, number, total, staging, music_root, preserve,
 
     print(f'Publishing {label} to {Path(music_root) / album.path}…',
           file=out, flush=True)
+    meter = CopyMeter(out)
     try:
-        result = publish_disc(album, number, staged, music_root, preserve)
+        result = publish_disc(album, number, staged, music_root, preserve,
+                              progress=meter)
     except (PublishError, OSError) as e:
+        if meter.tty and meter.started:
+            print(file=out)
         print(s.red(f'\nPublishing failed: {e}'), file=out)
         print(f'The ripped tracks are safe in {staged.dir}. Once the problem '
               f'is fixed, run `dj rip {album.path}` again; the disc is not '
@@ -230,6 +234,8 @@ def do_disc(config, album, number, total, staging, music_root, preserve,
             drive.eject()
         return EXIT_FAILED
     parts = [f'{len(result.copied)} copied']
+    if meter.summary():
+        parts[0] += f' ({meter.summary()})'
     if result.unchanged:
         parts.append(f'{len(result.unchanged)} already there')
     if result.retagged:

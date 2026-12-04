@@ -112,8 +112,9 @@ def plan_disc(album: catalog.Album, disc_number: int, staged: StagedDisc,
 def publish_disc(album: catalog.Album, disc_number: int, staged: StagedDisc,
                  music_root, preserve, progress=None,
                  checkpoint=None) -> PublishResult:
+    """`progress` (optional) gets .start(files, total_bytes),
+    .file(name, index), .bytes(n) and .done()."""
     checkpoint = checkpoint or (lambda point, name: None)
-    progress = progress or (lambda name, done, total: None)
     album_dir = Path(music_root) / album.path
     album_dir.mkdir(parents=True, exist_ok=True)
     clean_temp_files(album_dir)
@@ -121,8 +122,14 @@ def publish_disc(album: catalog.Album, disc_number: int, staged: StagedDisc,
     plan = plan_disc(album, disc_number, staged, album_dir)
     result = PublishResult()
     rip_info = read_rip_info(album_dir)
+    if progress:
+        progress.start(len(plan), sum(src.stat().st_size
+                                      for _, src, dest in plan
+                                      if not dest.exists()))
 
     for i, (track, src, dest) in enumerate(plan, 1):
+        if progress:
+            progress.file(track.filename, i)
         tags = track.tags()
         if dest.exists():
             if tagging.write_tags(dest, tags, preserve):
@@ -135,7 +142,8 @@ def publish_disc(album: catalog.Album, disc_number: int, staged: StagedDisc,
                 shutil.copyfile(src, tmp)
                 tagging.write_tags(tmp, tags, preserve)
                 checkpoint('tagged', track.filename)
-                atomic_copy(tmp, dest)
+                atomic_copy(tmp, dest,
+                            progress.bytes if progress else None)
                 checkpoint('copied', track.filename)
             finally:
                 if tmp.exists():
@@ -150,8 +158,9 @@ def publish_disc(album: catalog.Album, disc_number: int, staged: StagedDisc,
             'engine': staged.state.get('engine')}
         if st['status'] == 'suspect':
             result.suspect.append(track.filename)
-        progress(track.filename, i, len(plan))
 
+    if progress:
+        progress.done()
     result.playlists = write_playlists(album, album_dir)
     checkpoint('playlists', None)
     write_rip_info(album_dir, rip_info)

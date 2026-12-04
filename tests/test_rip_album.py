@@ -142,7 +142,8 @@ def test_single_disc_rip_and_publish(e):
     assert pcm == fake_paranoia.pcm(3, 25)   # disc track 3
     info = json.loads((e.album_dir / RIP_INFO).read_text())
     assert info['2.1 I. Allegro.flac']['status'] == 'ok'
-    assert 'Published the disc: 3 copied.' in r.stdout
+    assert 'Published the disc: 3 copied (' in r.stdout
+    assert '  [3/3] 2.2 II. Adagio.flac' in r.stdout    # not a tty: per file
 
     r = e.dj('rip', ALBUM)
     assert r.returncode == 0

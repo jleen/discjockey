@@ -166,3 +166,93 @@ def summary(report: DiscReport, s: Style) -> str:
         lines.append(s.red(f'{plural(len(report.failed), "track")} could '
                            'not be ripped. The disc was not ejected.'))
     return '\n'.join(lines)
+
+
+def fmt_bytes(n):
+    for unit in ('B', 'KB', 'MB', 'GB'):
+        if n < 1000 or unit == 'GB':
+            return f'{n:.0f} {unit}' if unit == 'B' else f'{n:.1f} {unit}'
+        n /= 1000
+
+
+def fmt_seconds(seconds):
+    seconds = int(seconds)
+    if seconds >= 3600:
+        return f'{seconds // 3600}:{seconds % 3600 // 60:02d}:' \
+               f'{seconds % 60:02d}'
+    return f'{seconds // 60}:{seconds % 60:02d}'
+
+
+class CopyMeter:
+    """Progress for publishing: a live bar on a terminal, one line per file
+    otherwise."""
+    BAR = 24
+    INTERVAL = 0.2
+
+    def __init__(self, out=sys.stdout, clock=time.monotonic):
+        self.out = out
+        self.tty = out.isatty()
+        self.clock = clock
+        self.files = self.total = self.copied = self.index = 0
+        self.name = ''
+        self.started = self.last_draw = 0.0
+        self.width = 0
+
+    def start(self, files, total_bytes):
+        self.files, self.total = files, total_bytes
+        self.started = self.clock()
+
+    def file(self, name, index):
+        self.name, self.index = name, index
+        if self.tty:
+            self._draw(force=True)
+        else:
+            print(f'  [{index}/{self.files}] {name}', file=self.out,
+                  flush=True)
+
+    def bytes(self, n):
+        self.copied += n
+        if self.tty:
+            self._draw()
+
+    def rate(self):
+        elapsed = self.clock() - self.started
+        return self.copied / elapsed if elapsed > 0 else 0.0
+
+    def line(self):
+        frac = self.copied / self.total if self.total else 1.0
+        filled = int(frac * self.BAR)
+        bar = '█' * filled + '░' * (self.BAR - filled)
+        parts = [f'Copying {bar} {frac * 100:3.0f}%',
+                 f'{fmt_bytes(self.copied)} of {fmt_bytes(self.total)}']
+        rate = self.rate()
+        if rate > 0 and self.copied:
+            parts.append(f'{fmt_bytes(rate)}/s')
+            parts.append(f'{fmt_seconds((self.total - self.copied) / rate)}'
+                         ' left')
+        parts.append(f'file {self.index}/{self.files}')
+        return '  '.join(parts)
+
+    def _draw(self, force=False):
+        now = self.clock()
+        if not force and now - self.last_draw < self.INTERVAL:
+            return
+        self.last_draw = now
+        text = self.line()
+        pad = max(0, self.width - len(text))
+        self.width = len(text)
+        print('\r' + text + ' ' * pad, end='', file=self.out, flush=True)
+
+    def done(self):
+        if self.tty:
+            self.last_draw = 0
+            self._draw(force=True)
+            print(file=self.out, flush=True)
+
+    def summary(self):
+        """e.g. '1.2 GB in 2:03, 9.8 MB/s' (None if nothing was copied)."""
+        if not self.copied:
+            return None
+        elapsed = self.clock() - self.started
+        return (f'{fmt_bytes(self.copied)} in {fmt_seconds(elapsed)}, '
+                f'{fmt_bytes(self.rate())}/s')

@@ -54,14 +54,17 @@ def atomic_write_text(path, text, tmp=None):
     fsync_dir(path.parent)
 
 
-def atomic_copy(src, dest):
+def atomic_copy(src, dest, on_bytes=None):
     """Copy src to dest via a temporary name; dest appears complete or not
-    at all."""
+    at all. `on_bytes(n)` is called after each chunk is written."""
     dest = Path(dest)
     tmp = temp_name(dest)
     try:
         with open(src, 'rb') as fin, open(tmp, 'wb') as fout:
-            shutil.copyfileobj(fin, fout, COPY_CHUNK)
+            while chunk := fin.read(COPY_CHUNK):
+                fout.write(chunk)
+                if on_bytes:
+                    on_bytes(len(chunk))
             fout.flush()
             os.fsync(fout.fileno())
         os.replace(tmp, dest)
