@@ -1,6 +1,17 @@
+> **Provenance:** Written by Claude (Anthropic) while doing the work it
+> describes. See [../README.md](../README.md).
+>
+> **This is a historical record.** It's the proposal for the 2026 rewrite as
+> the maintainer approved it (sections 1–9, addressed to the maintainer),
+> their decisions (section 10), and notes written at the end of each phase
+> (sections 11 onward). Plans in the early sections changed as the work
+> went on; the phase notes say how. For how things work now, see
+> [../architecture.md](../architecture.md) and the other documents in
+> `docs/`.
+
 # discjockey overhaul: proposal
 
-Status: **approved; phase 0 underway on the `overhaul` branch.** Your answers are recorded in section 10.
+Status: **done.** Merged to `main` at the end of phase 5 (section 15).
 
 ---
 
@@ -202,16 +213,16 @@ Each phase ends with green CI and a short note from me. You review at whatever g
 **Phase 2: rip engine.** *Done; `dj stage` tested on both machines.*
 - Drive abstraction (Linux: ioctl drive status, no cd-discid; Mac: drutil/diskutil), `-e` parser, staging with `disc.json`, live progress (`rich`), suspect detection and summary, retry policy, SIGINT handling, sleep inhibition, fake cdparanoia, crash-point sweep.
 
-**Phase 3: publish and rename.** *Code done; awaiting a real-hardware test of `dj rip`, `dj rename` and `dj catalog`. See the notes after this list.*
+**Phase 3: publish and rename.** *Done; tested on both machines. See section 13.*
 - Planner, atomic publish, transactional rename with journal, roll forward and rollback, `dj status`.
 - Port `largo` and `decamp` (Bandcamp import) to the new catalog module.
 
-**Phase 4: ident and intake.** *Code done; awaiting a real-disc test. See section 14.*
+**Phase 4: ident and intake.** *Done; tested on a real 4-disc set. See section 14.*
 - MusicBrainz with timeouts and retries, a single-pass `intake`, atomic catalog drafts (no partial multi-disc catalogs; fixes #6).
 - Better fallback for a missing MusicBrainz entry: try **CD-TEXT** (many discs have it), then numbered placeholders.
 - Optional **backward-compatible catalog directive** `~discid <id>` per disc (#2). Your current parser already ignores unknown `~xx value` lines, so old code reads new catalogs fine.
 
-**Phase 5: hardware acceptance and cutover**
+**Phase 5: hardware acceptance and cutover.** *Done; see section 15.*
 - Real-drive tests on Mac and Linux. With your sign-off, merge to `main` and delete the legacy modules (`config.py`, `platform.py`, `rip.py`, `fit.py`, `ident.py`, `register.py`, `pmset.py`, `sleepless.py`).
 
 **Later or optional**
@@ -397,3 +408,42 @@ Each phase ends with green CI and a short note from me. You review at whatever g
   order, drafts read identically by the legacy parser; end to end against
   a local stand-in for MusicBrainz (including one that's down), with a
   scripted editor, re-edit, quit, Ctrl-C and resume.
+
+## 15. Phase 5: acceptance and cutover
+
+**Hardware acceptance.** On Emolgabook, a two-disc album (`dj rip`, one
+disc already staged with `dj stage`). On tazmily, the full happy path with a
+new 4-disc set: `dj ident` peek, `dj intake` (including a deliberately
+reinserted disc 1), editing, publishing, a no-op rerun, `dj status`, a
+catalog edit with `dj rename --dry-run` and `dj rename`, and `dj catalog`
+round trip. Changes that came out of it:
+
+- `dj rip` finds a staged disc by its `~discid` pin without asking for it.
+- macOS: discs left in the drive are remounted, because macOS ignores the
+  drive's eject button for an unmounted audio disc. Added `dj eject`.
+- `dj ident` (peek) describes the disc's place in the MusicBrainz release
+  instead of comparing it to a disc count it wasn't given.
+- A progress meter for copying to the library (the share is slow).
+- `dj catalog` restores disc breaks, `~discid` and `---` from
+  `.dj-rip.json`; without them a rebuilt multi-disc catalog read as one disc.
+- CI also covers Python 3.14.
+
+The scenarios in section 8's phase 5 row that weren't run by hand (SMB lost
+mid-rip, reboot mid-album, rename interrupted) are covered by the end-to-end
+and crash-sweep tests rather than by hardware runs. A scratched disc and a
+CD-TEXT disc are still wanted ([../backlog.md](../backlog.md)).
+
+**Cutover.**
+- The legacy rip, platform, config and pmset modules moved to
+  `discjockey/winrip/`, minus Cygwin, WSL and the `host:share:dir` paths,
+  behind a `winrip` entry point.
+- The legacy `ident`, `fit` (intake), `catalog` and `register` (dead
+  Gracenote code) were deleted, along with `sleepless` and the `legacy-*`
+  commands.
+- `discid` and `musicbrainzngs` are no longer dependencies.
+- The tests' reference for the old naming scheme is now a frozen copy of
+  the original parser in `tests/legacy_reference.py`.
+- `dj audit` no longer compares the two parsers (it found no mismatches in
+  1,849 catalogs); it checks parsing and library contents, and exits 1 if a
+  catalog can't be read or parsed.
+- Documentation moved into `AGENTS.md` and `docs/`; this file moved here.
