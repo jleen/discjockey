@@ -333,6 +333,10 @@ Each phase ends with green CI and a short note from me. You review at whatever g
   `~g`/`~r`/`~a` only where tags differ from the path, and warns if the
   result wouldn't reproduce the filenames. It won't overwrite an existing
   catalog without `--force`; `--stdout` just prints.
+  For albums published by `dj rip` or `dj intake`, it also reads
+  `.dj-rip.json` to restore the `~~~` disc breaks, the `~discid` lines and
+  `---` for skipped tracks. A skipped track at the very end of a disc can't
+  be recovered, because nothing records how many tracks the disc had.
 - **Tags:** publish and rename both clear everything except
   `tags.preserve` (default `REPLAYGAIN_*`) and write the catalog tags.
   Two-level albums (`Arbitrary/Album`) get no `ARTIST` unless the catalog

@@ -352,3 +352,23 @@ def test_discid_pin_finds_disc_staged_by_dj_stage(e):
     shutil.rmtree(e.album_dir)
     r = e.dj('rip', ALBUM)                    # binding from the run above
     assert r.returncode == 0 and 'no disc needed' in r.stdout
+
+
+def test_dj_catalog_restores_discs_and_skips(e):
+    """A rebuilt catalog keeps disc breaks, ~discid pins and `---` skips,
+    so it describes the same discs as the original."""
+    from discjockey.ripper.toc import Toc, TocTrack
+    e.queue(e.disc_spec(DISC2, name='d2'))
+    assert e.dj('rip', ALBUM).returncode == 0
+    r = e.dj('catalog', ALBUM, '--stdout')
+    assert r.returncode == 0, r.stderr
+    ids = [Toc(tuple(TocTrack(*t) for t in d)).discid for d in (DISC1, DISC2)]
+    assert r.stdout == (f'~discid {ids[0]}\n~r The Composer\nPrelude\n---\n* Sonata No. 1\n'
+                        f'I. Allegro\nII. Adagio\n~~~\n~discid {ids[1]}\n'
+                        '* Sonata No. 2\nI. Presto\nII. Finale\n')
+    rebuilt = catalog.parse(r.stdout, ALBUM)
+    original = catalog.parse(CATALOG, ALBUM)
+    assert [t.filename for t in rebuilt.tracks] == \
+        [t.filename for t in original.tracks]
+    assert [(t.disc, t.disc_position) for t in rebuilt.tracks] == \
+        [(t.disc, t.disc_position) for t in original.tracks]

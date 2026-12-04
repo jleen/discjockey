@@ -5,7 +5,9 @@ Inverts the naming scheme: "03 Name.flac" is a standalone track,
 "02.00 Set Name.m3u" playlist. Titles come from the TITLE tag when it
 matches the filename (filenames lose characters like ':' and '/'), and
 GENRE/ARTIST/ALBUM tags that differ from what the path implies become
-`~g`/`~r`/`~a` lines. Files that don't follow the scheme are listed as-is.
+`~g`/`~r`/`~a` lines. If the album was published by `dj rip`, its
+.dj-rip.json says which disc each file came from, which restores the
+`~~~` disc breaks and `~discid` lines. Files that don't follow the scheme are listed as-is.
 """
 
 from __future__ import annotations
@@ -46,8 +48,32 @@ def catalog_from_dir(album_dir, album_path, extension='.flac'):
     current = {'GENRE': genre, 'ARTIST': artist, 'ALBUM': album}
     codes = {'GENRE': '~g', 'ARTIST': '~r', 'ALBUM': '~a'}
 
+    from discjockey.publish import read_rip_info
+    try:
+        rip_info = read_rip_info(album_dir)
+    except (OSError, ValueError) as e:
+        warnings.append(f'Ignoring unreadable rip info: {e}')
+        rip_info = {}
+
     lines, in_set = [], None
+    current_disc = None
     for f in tracks:
+        info = rip_info.get(f) or {}
+        disc = info.get('disc')
+        if disc is not None and disc != current_disc:
+            if current_disc is not None:
+                # `~~~` doesn't end a set, so a set spanning discs survives.
+                lines.append('~~~')
+            if info.get('discid'):
+                lines.append(f'~discid {info["discid"]}')
+            current_disc = disc
+            next_position = 1
+        position = info.get('track')
+        if disc is not None and isinstance(position, int):
+            # Gaps are tracks the catalog skipped with `---`. (Skipped
+            # tracks at the very end of a disc can't be recovered.)
+            lines.extend(['---'] * max(0, position - next_position))
+            next_position = position + 1
         stem = f[:-len(extension)] if extension else f
         m = NUMBERED.match(stem)
         name = m[3] if m else stem
