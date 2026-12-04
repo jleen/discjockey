@@ -1,5 +1,5 @@
-"""The `dj` command line (everything except `dj transcode` and the
-not-yet-replaced legacy commands, which dj.py dispatches directly)."""
+"""The `dj` command line (everything except `dj transcode` and
+`dj beautify`, which dj.py dispatches directly)."""
 
 from __future__ import annotations
 
@@ -7,15 +7,6 @@ import argparse
 import sys
 
 from discjockey.config import Config, ConfigError
-
-LEGACY_COMMANDS = {
-    'legacy-ident': 'The old ident, for comparison (until cutover)',
-    'legacy-intake': 'The old intake, for comparison (until cutover)',
-    'legacy-rip': 'The old rip, for comparison (until cutover)',
-    'legacy-rename': 'The old rename, for comparison (until cutover)',
-    'legacy-catalog': 'The old catalog command, for comparison',
-}
-
 
 def common_options(default):
     """Global options, accepted before or after the command name."""
@@ -37,9 +28,8 @@ def build_parser():
     parser = argparse.ArgumentParser(
         prog='dj', description='Manage the music collection.',
         parents=[common_options(None)],
-        epilog='Legacy commands (until replaced): ' + ', '.join(
-            sorted(LEGACY_COMMANDS)) + '. Also: dj transcode (own flags), '
-            'dj beautify (stdin filter).')
+        epilog='Also: dj transcode (own flags), dj beautify (stdin '
+               'filter). For Windows, see winrip.')
     sub_common = common_options(argparse.SUPPRESS)
     sub = parser.add_subparsers(dest='command', metavar='COMMAND')
 
@@ -63,7 +53,8 @@ def build_parser():
     r.add_argument('--allow-wrong-length', action='store_true',
                    help='rip even if the disc has a different number of '
                         'tracks than the catalog says')
-    r.add_argument('--no-eject', dest='eject', action='store_false')
+    r.add_argument('--no-eject', dest='eject', action='store_false',
+                   help="don't eject each disc when it's done")
 
     rn = sub.add_parser('rename', parents=[sub_common],
                         help='rename and retag an album to match its '

@@ -6,19 +6,15 @@ import subprocess
 import time
 
 import sys
-from discjockey.legacy import config
+from discjockey.winrip import config
 
 REDBOOK_FRAMES_PER_SEC = 75
 
-# LINUX and WSL aren't mutually exclusive.
-# They're similar enough that this is worth it.
 MAC_OS = platform.system() == 'Darwin'
 LINUX = platform.system() == 'Linux'
-CYGWIN = platform.system().startswith('CYGWIN_NT')
 WINDOWS = platform.system() == 'Windows'
-WSL = 'Microsoft' in platform.release()
 
-if not (MAC_OS or LINUX or CYGWIN or WINDOWS):
+if not (MAC_OS or LINUX or WINDOWS):
     raise Exception('Unknown platform')
 
 
@@ -28,7 +24,7 @@ if not (MAC_OS or LINUX or CYGWIN or WINDOWS):
 
 def prevent_sleep():
     if MAC_OS:
-        from discjockey.legacy import pmset
+        from discjockey.winrip import pmset
         pmset.prevent_idle_sleep('Disc Jockey Rip')
     elif WINDOWS:
         import ctypes
@@ -65,11 +61,6 @@ def _disc_ready(cdrom_device):
                 ['/usr/bin/cd-discid', config.dev_cdrom],
                 stderr=subprocess.DEVNULL)
         return not ret
-    elif CYGWIN:
-        ret = subprocess.check_output(
-                ['/usr/bin/cdrecord', '-toc'],
-                stderr=subprocess.STDOUT)
-        return b'Cannot load media' not in ret
     elif WINDOWS:
         ret = get_discid()
         return b'There is a problem with your media device' not in ret
@@ -103,8 +94,6 @@ def eject_disc():
         subprocess.check_output(['/usr/bin/drutil', 'eject'])
     elif LINUX:
         subprocess.check_output(['/usr/bin/eject', '/dev/cdrom'])
-    elif CYGWIN:
-        subprocess.check_output(['/usr/bin/cdrecord', '-eject'])
     elif WINDOWS:
         subprocess.check_output(['powershell', '-executionpolicy', 'bypass',
                                  '-File', config.ps1_eject])
@@ -161,37 +150,6 @@ def bin_cdparanoia():
         return _usr_bin('cdparanoia')
 
 
-def translate_afp_path(specibus):
-    # Maybe this isn't an afp path at all.
-    if ':' not in specibus:
-        return specibus
-
-    # It is! Make sure we can handle it.
-    if not (MAC_OS or WSL):
-        raise Exception('Network paths are only supported on Mac OS and WSL')
-
-    sylladex = specibus.split(':')
-    afp_host = sylladex[0]
-    afp_share = sylladex[1]
-    afp_dir = ''
-    if len(sylladex) > 2:
-        afp_dir = '/' + sylladex[2]
-
-    if MAC_OS:
-        # TODO(jleen): Can we do this through some Cocoa API?
-        mounts = subprocess.check_output('/sbin/mount').decode('utf-8')
-        for line in mounts.split('\n'):
-            if 'auto' in line:
-                continue
-            if afp_host not in line:
-                continue
-            if afp_share not in line:
-                continue
-            return line.split(' ')[2] + afp_dir
-    else:
-        print( '/mnt/' + afp_share.lower() + afp_dir)
-        return '/mnt/' + afp_share.lower() + afp_dir
-
 def shell_escape(arg):
     escaped = shlex.quote(arg)
     if WINDOWS:
@@ -199,5 +157,5 @@ def shell_escape(arg):
     return escaped
 
 
-catalog_path = translate_afp_path(config.catalog_path)
-music_path = translate_afp_path(config.music_path)
+catalog_path = config.catalog_path
+music_path = config.music_path

@@ -211,7 +211,7 @@ def test_draft_multi_disc_and_markup_titles():
 def test_legacy_parser_reads_drafts_the_same_way():
     """A draft with ~discid lines means the same to the legacy code."""
     from test_catalog_characterization import serialize
-    from discjockey.legacy import rip as legacy
+    import legacy_reference as legacy
     d1 = Lookup('musicbrainz', ['a', 'b', 'c'], artist='Band', title='Al')
     d2 = Lookup('musicbrainz', ['d', 'e'], artist='Band', title='Al')
     text = draft([(TOC, d1), (OTHER, d2)])

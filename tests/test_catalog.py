@@ -10,7 +10,7 @@ from test_catalog_characterization import ALBUM_PATH, CATALOGS, serialize
 
 from discjockey import catalog
 from discjockey.catalog import CatalogError, Skipped
-from discjockey.legacy import rip
+import legacy_reference as rip
 
 
 def as_legacy(album):

@@ -9,7 +9,7 @@ import pytest
 
 from conftest import check_golden
 
-from discjockey.legacy import rip
+import legacy_reference as rip
 
 CATALOGS = {
     'simple': """\

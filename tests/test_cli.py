@@ -23,10 +23,19 @@ def test_help():
         assert word in r.stdout
 
 
-def test_legacy_commands_still_route_to_real_modules():
-    for name in ['catalog', 'ident', 'fit', 'rip']:
-        assert importlib.util.find_spec(f'discjockey.legacy.{name}')
-    assert set(dj.LEGACY) == set(cli.LEGACY_COMMANDS)
+def test_winrip_is_kept_but_isolated():
+    """winrip is frozen and untested: just check it still compiles and that
+    nothing else in the package imports it."""
+    import pathlib
+    import py_compile
+    pkg = pathlib.Path(dj.__file__).parent
+    for f in (pkg / 'winrip').glob('*.py'):
+        py_compile.compile(str(f), doraise=True)
+    import re
+    imports = re.compile(r'^\s*(from|import)\s+\S*winrip', re.M)
+    for f in pkg.rglob('*.py'):
+        if 'winrip' not in f.parts:
+            assert not imports.search(f.read_text(encoding='utf-8')), f
 
 
 def test_config_show_and_bad_config(tmp_path):
