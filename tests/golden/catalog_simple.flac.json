@@ -1,0 +1,50 @@
+{
+  "disc_lengths": [
+    3
+  ],
+  "playlists": [
+    {
+      "filename": "0 Album Name.m3u",
+      "set_name": "Album Name",
+      "set_num": 0,
+      "tracks": [
+        {
+          "album": "Album Name",
+          "artist": "Collection",
+          "filename": "1 First Track.flac",
+          "genre": "Genre",
+          "set": null,
+          "set_num": 1,
+          "title": "First Track",
+          "track_name": "First Track",
+          "track_num": 0
+        },
+        {
+          "album": "Album Name",
+          "artist": "Collection",
+          "filename": "2 Second Track.flac",
+          "genre": "Genre",
+          "set": null,
+          "set_num": 2,
+          "title": "Second Track",
+          "track_name": "Second Track",
+          "track_num": 0
+        },
+        {
+          "album": "Album Name",
+          "artist": "Collection",
+          "filename": "3 Third Track.flac",
+          "genre": "Genre",
+          "set": null,
+          "set_num": 3,
+          "title": "Third Track",
+          "track_name": "Third Track",
+          "track_num": 0
+        }
+      ]
+    }
+  ],
+  "written": {
+    "0 Album Name.m3u": "1 First Track.flac\n2 Second Track.flac\n3 Third Track.flac\n"
+  }
+}

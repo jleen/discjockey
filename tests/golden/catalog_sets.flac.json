@@ -1,0 +1,209 @@
+{
+  "disc_lengths": [
+    9
+  ],
+  "playlists": [
+    {
+      "filename": "0.0 Album Name.m3u",
+      "set_name": "Album Name",
+      "set_num": 0,
+      "tracks": [
+        {
+          "album": "Album Name",
+          "artist": "Collection",
+          "filename": "1.0 Overture.flac",
+          "genre": "Genre",
+          "set": null,
+          "set_num": 1,
+          "title": "Overture",
+          "track_name": "Overture",
+          "track_num": 0
+        },
+        {
+          "album": "Album Name",
+          "artist": "Collection",
+          "filename": "2.1 I. Allegro con brio.flac",
+          "genre": "Genre",
+          "set": "Symphony No. 5 in C minor, Op. 67",
+          "set_num": 2,
+          "title": "I. Allegro con brio",
+          "track_name": "I. Allegro con brio",
+          "track_num": 1
+        },
+        {
+          "album": "Album Name",
+          "artist": "Collection",
+          "filename": "2.2 II. Andante con moto.flac",
+          "genre": "Genre",
+          "set": "Symphony No. 5 in C minor, Op. 67",
+          "set_num": 2,
+          "title": "II. Andante con moto",
+          "track_name": "II. Andante con moto",
+          "track_num": 2
+        },
+        {
+          "album": "Album Name",
+          "artist": "Collection",
+          "filename": "2.3 III. Scherzo - Allegro.flac",
+          "genre": "Genre",
+          "set": "Symphony No. 5 in C minor, Op. 67",
+          "set_num": 2,
+          "title": "III. Scherzo: Allegro",
+          "track_name": "III. Scherzo - Allegro",
+          "track_num": 3
+        },
+        {
+          "album": "Album Name",
+          "artist": "Collection",
+          "filename": "2.4 IV. Allegro.flac",
+          "genre": "Genre",
+          "set": "Symphony No. 5 in C minor, Op. 67",
+          "set_num": 2,
+          "title": "IV. Allegro",
+          "track_name": "IV. Allegro",
+          "track_num": 4
+        },
+        {
+          "album": "Album Name",
+          "artist": "Collection",
+          "filename": "3.0 Interlude.flac",
+          "genre": "Genre",
+          "set": null,
+          "set_num": 3,
+          "title": "Interlude",
+          "track_name": "Interlude",
+          "track_num": 0
+        },
+        {
+          "album": "Album Name",
+          "artist": "Collection",
+          "filename": "4.1 I. Adagio sostenuto.flac",
+          "genre": "Genre",
+          "set": "Piano Sonata No. 14",
+          "set_num": 4,
+          "title": "I. Adagio sostenuto",
+          "track_name": "I. Adagio sostenuto",
+          "track_num": 1
+        },
+        {
+          "album": "Album Name",
+          "artist": "Collection",
+          "filename": "4.2 II. Allegretto.flac",
+          "genre": "Genre",
+          "set": "Piano Sonata No. 14",
+          "set_num": 4,
+          "title": "II. Allegretto",
+          "track_name": "II. Allegretto",
+          "track_num": 2
+        },
+        {
+          "album": "Album Name",
+          "artist": "Collection",
+          "filename": "4.3 III. Presto agitato.flac",
+          "genre": "Genre",
+          "set": "Piano Sonata No. 14",
+          "set_num": 4,
+          "title": "III. Presto agitato",
+          "track_name": "III. Presto agitato",
+          "track_num": 3
+        }
+      ]
+    },
+    {
+      "filename": "2.0 Symphony No. 5 in C minor, Op. 67.m3u",
+      "set_name": "Symphony No. 5 in C minor, Op. 67",
+      "set_num": 2,
+      "tracks": [
+        {
+          "album": "Album Name",
+          "artist": "Collection",
+          "filename": "2.1 I. Allegro con brio.flac",
+          "genre": "Genre",
+          "set": "Symphony No. 5 in C minor, Op. 67",
+          "set_num": 2,
+          "title": "I. Allegro con brio",
+          "track_name": "I. Allegro con brio",
+          "track_num": 1
+        },
+        {
+          "album": "Album Name",
+          "artist": "Collection",
+          "filename": "2.2 II. Andante con moto.flac",
+          "genre": "Genre",
+          "set": "Symphony No. 5 in C minor, Op. 67",
+          "set_num": 2,
+          "title": "II. Andante con moto",
+          "track_name": "II. Andante con moto",
+          "track_num": 2
+        },
+        {
+          "album": "Album Name",
+          "artist": "Collection",
+          "filename": "2.3 III. Scherzo - Allegro.flac",
+          "genre": "Genre",
+          "set": "Symphony No. 5 in C minor, Op. 67",
+          "set_num": 2,
+          "title": "III. Scherzo: Allegro",
+          "track_name": "III. Scherzo - Allegro",
+          "track_num": 3
+        },
+        {
+          "album": "Album Name",
+          "artist": "Collection",
+          "filename": "2.4 IV. Allegro.flac",
+          "genre": "Genre",
+          "set": "Symphony No. 5 in C minor, Op. 67",
+          "set_num": 2,
+          "title": "IV. Allegro",
+          "track_name": "IV. Allegro",
+          "track_num": 4
+        }
+      ]
+    },
+    {
+      "filename": "4.0 Piano Sonata No. 14.m3u",
+      "set_name": "Piano Sonata No. 14",
+      "set_num": 4,
+      "tracks": [
+        {
+          "album": "Album Name",
+          "artist": "Collection",
+          "filename": "4.1 I. Adagio sostenuto.flac",
+          "genre": "Genre",
+          "set": "Piano Sonata No. 14",
+          "set_num": 4,
+          "title": "I. Adagio sostenuto",
+          "track_name": "I. Adagio sostenuto",
+          "track_num": 1
+        },
+        {
+          "album": "Album Name",
+          "artist": "Collection",
+          "filename": "4.2 II. Allegretto.flac",
+          "genre": "Genre",
+          "set": "Piano Sonata No. 14",
+          "set_num": 4,
+          "title": "II. Allegretto",
+          "track_name": "II. Allegretto",
+          "track_num": 2
+        },
+        {
+          "album": "Album Name",
+          "artist": "Collection",
+          "filename": "4.3 III. Presto agitato.flac",
+          "genre": "Genre",
+          "set": "Piano Sonata No. 14",
+          "set_num": 4,
+          "title": "III. Presto agitato",
+          "track_name": "III. Presto agitato",
+          "track_num": 3
+        }
+      ]
+    }
+  ],
+  "written": {
+    "0.0 Album Name.m3u": "1.0 Overture.flac\n2.1 I. Allegro con brio.flac\n2.2 II. Andante con moto.flac\n2.3 III. Scherzo - Allegro.flac\n2.4 IV. Allegro.flac\n3.0 Interlude.flac\n4.1 I. Adagio sostenuto.flac\n4.2 II. Allegretto.flac\n4.3 III. Presto agitato.flac\n",
+    "2.0 Symphony No. 5 in C minor, Op. 67.m3u": "2.1 I. Allegro con brio.flac\n2.2 II. Andante con moto.flac\n2.3 III. Scherzo - Allegro.flac\n2.4 IV. Allegro.flac\n",
+    "4.0 Piano Sonata No. 14.m3u": "4.1 I. Adagio sostenuto.flac\n4.2 II. Allegretto.flac\n4.3 III. Presto agitato.flac\n"
+  }
+}

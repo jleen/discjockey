@@ -1,14 +1,13 @@
 [project]
 name = "discjockey"
 version = "0.1.0"
-description = ""
+description = "Rip CDs into a FLAC library described by plain-text catalog files"
 authors = [
     { name = "John Leen", email = "jleen@saturnvalley.org" }
 ]
-requires-python = ">=3.9"
+requires-python = ">=3.11"
 dependencies = [
-    "discid ==1.2.0",
-    "musicbrainzngs ==0.7.1"
+    "mutagen>=1.47",
 ]
 
 [build-system]
@@ -19,4 +18,14 @@ build-backend = "hatchling.build"
 decamp = 'discjockey.decamp:decamp'
 dj = 'discjockey.dj:main'
 largo = 'discjockey.largo:largo'
-sleepless = 'discjockey.sleepless:sleepless'
+winrip = 'discjockey.winrip.rip:rip'
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "hypothesis>=6",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["tests"]

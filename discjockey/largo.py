@@ -6,7 +6,7 @@ from itertools import chain
 from zipfile import ZipFile
 
 from discjockey import beautify
-from discjockey import rip
+from discjockey import catalog
 
 
 DELIM = ' - '
@@ -50,11 +50,12 @@ def largo():
         tracks = [re.match(PATTERN, path)[1] for path in track_paths]
         extra_paths = [path for path in paths if not path.endswith('.flac')]
         extras = [path.split('/')[1] for path in extra_paths]
-        playlists = rip.make_playlists(target_dir, beautify.beautify(tracks),
-                                       os.path.join('-', '-', '-'), '')
-        track_names = [t['filename'] for t in playlists[0]['tracks']]
+        album = catalog.parse(beautify.beautify(tracks),
+                              os.path.join('-', '-', '-'), name=target_dir,
+                              extension='')
+        track_names = [t.filename for t in album.master.tracks]
 
-        rip.write_playlists(playlists, target_dir, dry_run=args.n)
+        catalog.write_playlists(album, target_dir, dry_run=args.n)
 
         track_jobs = zip(track_paths, track_names)
         extra_jobs = zip(extra_paths, extras)
