@@ -1,0 +1,102 @@
+{
+  "disc_lengths": [
+    5
+  ],
+  "playlists": [
+    {
+      "filename": "0.0 Album Name.m3u",
+      "set_name": "Album Name",
+      "set_num": 0,
+      "tracks": [
+        {
+          "album": "Album Name",
+          "artist": "Collection",
+          "filename": "1.0 AC - DC - 'Live~' - Remastered",
+          "genre": "Genre",
+          "set": null,
+          "set_num": 1,
+          "title": "AC/DC: \"Live?\" * Remastered",
+          "track_name": "AC - DC - 'Live~' - Remastered",
+          "track_num": 0
+        },
+        {
+          "album": "Album Name",
+          "artist": "Collection",
+          "filename": "2.0 Tëst Ünïcødé – en dash",
+          "genre": "Genre",
+          "set": null,
+          "set_num": 2,
+          "title": "Tëst Ünïcødé – en dash",
+          "track_name": "Tëst Ünïcødé – en dash",
+          "track_num": 0
+        },
+        {
+          "album": "Album Name",
+          "artist": "Collection",
+          "filename": "3.0 Leading and trailing spaces",
+          "genre": "Genre",
+          "set": null,
+          "set_num": 3,
+          "title": "Leading and trailing spaces",
+          "track_name": "Leading and trailing spaces",
+          "track_num": 0
+        },
+        {
+          "album": "Album Name",
+          "artist": "Collection",
+          "filename": "4.1 Part-1",
+          "genre": "Genre",
+          "set": "Set - With - Bad 'Chars'~",
+          "set_num": 4,
+          "title": "Part*1",
+          "track_name": "Part-1",
+          "track_num": 1
+        },
+        {
+          "album": "Album Name",
+          "artist": "Collection",
+          "filename": "4.2 Part - 2",
+          "genre": "Genre",
+          "set": "Set - With - Bad 'Chars'~",
+          "set_num": 4,
+          "title": "Part/2",
+          "track_name": "Part - 2",
+          "track_num": 2
+        }
+      ]
+    },
+    {
+      "filename": "4.0 Set - With - Bad 'Chars'~.m3u",
+      "set_name": "Set - With - Bad 'Chars'~",
+      "set_num": 4,
+      "tracks": [
+        {
+          "album": "Album Name",
+          "artist": "Collection",
+          "filename": "4.1 Part-1",
+          "genre": "Genre",
+          "set": "Set - With - Bad 'Chars'~",
+          "set_num": 4,
+          "title": "Part*1",
+          "track_name": "Part-1",
+          "track_num": 1
+        },
+        {
+          "album": "Album Name",
+          "artist": "Collection",
+          "filename": "4.2 Part - 2",
+          "genre": "Genre",
+          "set": "Set - With - Bad 'Chars'~",
+          "set_num": 4,
+          "title": "Part/2",
+          "track_name": "Part - 2",
+          "track_num": 2
+        }
+      ]
+    }
+  ],
+  "written": {
+    "0.0 Album Name.m3u": "1.0 AC - DC - 'Live~' - Remastered\n2.0 Tëst Ünïcødé – en dash\n3.0 Leading and trailing spaces\n4.1 Part-1\n4.2 Part - 2\n",
+    "4.0 Set - With - Bad 'Chars'~.m3u": "4.1 Part-1\n4.2 Part - 2\n"
+  }
+}

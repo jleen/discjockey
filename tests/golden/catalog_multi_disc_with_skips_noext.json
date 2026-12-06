@@ -1,0 +1,130 @@
+{
+  "disc_lengths": [
+    4,
+    3,
+    2
+  ],
+  "playlists": [
+    {
+      "filename": "0.0 Album Name.m3u",
+      "set_name": "Album Name",
+      "set_num": 0,
+      "tracks": [
+        {
+          "album": "Some Album",
+          "artist": "Some Artist",
+          "filename": "1.0 One",
+          "genre": "Genre",
+          "set": null,
+          "set_num": 1,
+          "title": "One",
+          "track_name": "One",
+          "track_num": 0
+        },
+        {
+          "album": "Some Album",
+          "artist": "Some Artist",
+          "filename": "2.0 Two",
+          "genre": "Genre",
+          "set": null,
+          "set_num": 2,
+          "title": "Two",
+          "track_name": "Two",
+          "track_num": 0
+        },
+        "<SKIPPED_TRACK>",
+        {
+          "album": "Some Album",
+          "artist": "Some Artist",
+          "filename": "3.0 Four",
+          "genre": "Genre",
+          "set": null,
+          "set_num": 3,
+          "title": "Four",
+          "track_name": "Four",
+          "track_num": 0
+        },
+        "<DISC_DELIMITER>",
+        {
+          "album": "Some Album",
+          "artist": "Some Artist",
+          "filename": "4.0 Five",
+          "genre": "Genre",
+          "set": null,
+          "set_num": 4,
+          "title": "Five",
+          "track_name": "Five",
+          "track_num": 0
+        },
+        "<SKIPPED_TRACK>",
+        {
+          "album": "Some Album",
+          "artist": "Some Artist",
+          "filename": "5.0 Seven",
+          "genre": "Genre",
+          "set": null,
+          "set_num": 5,
+          "title": "Seven",
+          "track_name": "Seven",
+          "track_num": 0
+        },
+        "<DISC_DELIMITER>",
+        {
+          "album": "Some Album",
+          "artist": "Some Artist",
+          "filename": "6.1 Eight",
+          "genre": "Genre",
+          "set": "Suite",
+          "set_num": 6,
+          "title": "Eight",
+          "track_name": "Eight",
+          "track_num": 1
+        },
+        {
+          "album": "Some Album",
+          "artist": "Some Artist",
+          "filename": "6.2 Nine",
+          "genre": "Genre",
+          "set": "Suite",
+          "set_num": 6,
+          "title": "Nine",
+          "track_name": "Nine",
+          "track_num": 2
+        }
+      ]
+    },
+    {
+      "filename": "6.0 Suite.m3u",
+      "set_name": "Suite",
+      "set_num": 6,
+      "tracks": [
+        {
+          "album": "Some Album",
+          "artist": "Some Artist",
+          "filename": "6.1 Eight",
+          "genre": "Genre",
+          "set": "Suite",
+          "set_num": 6,
+          "title": "Eight",
+          "track_name": "Eight",
+          "track_num": 1
+        },
+        {
+          "album": "Some Album",
+          "artist": "Some Artist",
+          "filename": "6.2 Nine",
+          "genre": "Genre",
+          "set": "Suite",
+          "set_num": 6,
+          "title": "Nine",
+          "track_name": "Nine",
+          "track_num": 2
+        }
+      ]
+    }
+  ],
+  "written": {
+    "0.0 Album Name.m3u": "1.0 One\n2.0 Two\n3.0 Four\n4.0 Five\n5.0 Seven\n6.1 Eight\n6.2 Nine\n",
+    "6.0 Suite.m3u": "6.1 Eight\n6.2 Nine\n"
+  }
+}

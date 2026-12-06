@@ -11,3 +11,4 @@ pyvenv.cfg
 scripts/*
 !scripts/vtunes
 share
+captures/

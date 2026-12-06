@@ -1,0 +1,69 @@
+discjockey-overhaul  overhaul 󰏗 v0.1.0 🐍 v3.14.3
+❯ uv run dj stage
+Disc Nq9LsG2KBN6EZ6dYygvaGvso7uY-  19 tracks, 73:33
+Staging in /Users/jleen/.local/share/discjockey/staging/Nq9LsG2KBN6EZ6dYygvaGvso7uY-
+Ripping 19 tracks (73:32 of 73:32).
+
+Track  1 ████████████████████████ 100%   3.1×
+✓ Track  1  1:26
+Track  2 ████████████████████████ 100%   4.8×
+✓ Track  2  1:18
+Track  3 ████████████████████████ 100%   4.7×
+✓ Track  3  5:12
+Track  4 ████████░░░░░░░░░░░░░░░░  35%   5.2×  ^C
+
+Paused during track 4. 3 of 19 tracks are staged in /Users/jleen/.local/share/discjockey/staging/Nq9LsG2KBN6EZ6dYygvaGvso7uY-.
+Run `dj stage` again with the same disc to continue where you left off.
+
+discjockey-overhaul  overhaul 󰏗 v0.1.0 🐍 v3.14.3 took 2m15s
+❯ uv run dj status
+Staged discs in /Users/jleen/.local/share/discjockey/staging:
+  Nq9LsG2KBN6EZ6dYygvaGvso7uY-  3/19 tracks  73:33  started 2026-12-03 11:10
+
+discjockey-overhaul  overhaul 󰏗 v0.1.0 🐍 v3.14.3
+❯ uv run dj stage
+Disc Nq9LsG2KBN6EZ6dYygvaGvso7uY-  19 tracks, 73:33
+Staging in /Users/jleen/.local/share/discjockey/staging/Nq9LsG2KBN6EZ6dYygvaGvso7uY-
+3 of 19 tracks already staged; resuming.
+Ripping 16 tracks (65:35 of 73:32).
+
+Track  4 ████████████████████████ 100%   4.4×  5 repairs
+✓ Track  4  4:30  (5 repairs)
+Track  5 ████████████████████████ 100%   5.5×
+✓ Track  5  3:03
+Track  6 ████████████████████████ 100%   5.8×
+✓ Track  6  4:59
+Track  7 ████████████████████████ 100%   6.0×
+✓ Track  7  3:00
+Track  8 ████████████████████████ 100%   6.2×
+✓ Track  8  4:25
+Track  9 ████████████████████████ 100%   6.6×
+✓ Track  9  3:05
+Track 10 ████████████████████████ 100%   6.5×
+✓ Track 10  3:35
+Track 11 ████████████████████████ 100%   6.5×
+✓ Track 11  6:43
+Track 12 ████████████████████████ 100%   7.1×  5 repairs
+✓ Track 12  5:22  (5 repairs)
+Track 13 ████████████████████████ 100%   7.6×
+✓ Track 13  2:37
+Track 14 ████████████████████████ 100%   7.5×
+✓ Track 14  4:53
+Track 15 ████████████████████████ 100%   7.5×
+✓ Track 15  3:32
+Track 16 ████████████████████████ 100%   8.0×
+✓ Track 16  4:42
+Track 17 ████████████████████████ 100%   8.2×
+✓ Track 17  4:07
+Track 18 ████████████████████████ 100%   5.6×
+✓ Track 18  2:33
+Track 19 ████████████████████████ 100%   6.0×
+✓ Track 19  4:20
+
+Summary: 19 ok
+All tracks staged.
+
+discjockey-overhaul  overhaul 󰏗 v0.1.0 🐍 v3.14.3 took 10m27s
+❯ uv run dj status
+Staged discs in /Users/jleen/.local/share/discjockey/staging:
+  Nq9LsG2KBN6EZ6dYygvaGvso7uY-  19/19 tracks  73:33  started 2026-12-03 11:10

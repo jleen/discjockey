@@ -1,8 +1,11 @@
-# Copyright (c) 2013-2023 John Leen
+"""A frozen copy of the pure catalog functions from the original rip.py,
+kept as the reference the new catalog module is tested against (the
+original now lives, unmaintained, in discjockey/winrip/). Do not edit:
+these tests exist to prove the new code names files exactly as this did.
+"""
+
 
 import os
-import subprocess
-import sys
 import unicodedata
 import uuid
 
@@ -194,40 +197,6 @@ def divide_tracks_by_disc(tracks):
     return track_sets
 
 
-def rename_files(tracks, album_path, track_extension):
-    tracks = [track for track in tracks if not is_metatrack(track)]
-    path = os.path.join(platform.music_path, album_path)
-    files = [f for f in os.listdir(path) if f.endswith(track_extension)]
-    if len(files) != len(tracks):
-        raise Exception('Album has %d tracks but directory has %d files' %
-                        (len(tracks), len(files)))
-    files.sort()
-
-    for (linear_num, (old_name, track)) in enumerate(zip(files, tracks), 1):
-        new_name = track['filename']
-        # Don't try to rename a file if the old and new names are Unicode
-        # equivalents, because OS X canonicalizes Unicode filenames.
-        # TODO(jleen): Is this right?  Python 3 made it weird.
-        old_name_nfc = unicodedata.normalize('NFC', old_name)
-        new_name_nfc = unicodedata.normalize('NFC', new_name)
-        if old_name_nfc != new_name_nfc:
-            if os.path.exists(os.path.join(path, new_name)):
-                raise Exception('Trying to rename %s to already-existing %s' %
-                                (old_name, new_name))
-            os.rename(os.path.join(path, old_name),
-                      os.path.join(path, new_name))
-        if track_extension == '.flac':
-            subprocess.check_output([
-                platform.bin_metaflac(),
-                '--remove-all-tags',
-                '--set-tag=GENRE=%s' % track['genre'],
-                '--set-tag=ARTIST=%s' % track['artist'],
-                '--set-tag=ALBUM=%s' % track['album'],
-                '--set-tag=TITLE=%s' % track['title'],
-                '--set-tag=TRACKNUMBER=%d' % linear_num,
-                os.path.join(path, new_name)])
-
-
 def dissect_track_path(track_path):
     comps = track_path.split(os.path.sep)
     if len(comps) < 3:
@@ -235,142 +204,3 @@ def dissect_track_path(track_path):
                 'Album path %s should be Genre/Collection/Album or deeper'
                 % track_path)
     return comps[0], comps[-2], comps[-1]
-
-
-def assert_disc_length(disc_len):
-    discid = platform.get_discid()
-    num_tracks = int(discid.split(b' ')[1])
-    if not config.allow_wrong_length and num_tracks != disc_len:
-        print(('Playlist length %d does not match disc length %d'
-               % (disc_len, num_tracks)))
-        sys.exit(1)
-
-
-def assert_first_disc_length(tracks):
-    disc_tracksets = divide_tracks_by_disc(tracks)
-    first_disc_tracks = disc_tracksets[config.first_disc - 1]
-    assert_disc_length(len(first_disc_tracks))
-
-
-def rip_and_encode(tracks, album_path):
-    disc_tracksets = divide_tracks_by_disc(tracks)
-
-    num_discs = len(disc_tracksets)
-    disc_num = config.first_disc
-    linear_num = 1
-
-    for disc_tracks in disc_tracksets[disc_num - 1:]:
-        if disc_num > config.first_disc:
-            print(("--- Insert disc %d of %d ---" % (disc_num, num_discs)))
-            platform.wait_for_disc()
-        disc_num += 1
-
-        assert_disc_length(len(disc_tracks))
-
-        if config.rip_bin:
-            subprocess.check_output(
-                    [config.rip_bin] + config.rip_args.split(' '))
-
-        for (track_num, track) in enumerate(disc_tracks, start=1):
-            if track == SKIPPED_TRACK:
-                continue
-
-            fraction = f'[{track_num}/{len(disc_tracks)}]'
-            print(f'{fraction} Ripping {track["title"]}')
-            if track['set']:
-                print(f'{" " * len(fraction)} from {track["set"]}')
-            print()
-
-            output_file = os.path.join(
-                    platform.music_path, album_path,
-                    track['filename'])
-            rip_proc = None
-            encode_proc = None
-            try:
-                if config.rip_bin:
-                    scratch_wav = os.path.join(
-                            config.scratch_dir, '%02d.wav' % track_num)
-                    rip_fd = open(scratch_wav, 'rb')
-                else:
-                    rip_cmd = [platform.bin_cdparanoia(),
-                               '%d' % track_num, '-']
-                    rip_proc = subprocess.Popen(rip_cmd,
-                            stdout=subprocess.PIPE)
-                    rip_fd = rip_proc.stdout
-                encode_proc = subprocess.Popen(
-                        [platform.bin_flac(), '-s', '-', '-o', output_file,
-                         '-T', 'TITLE=%s' % (track['title']),
-                         '-T', 'ALBUM=%s' % (track['album']),
-                         '-T', 'ARTIST=%s' % (track['artist']),
-                         '-T', 'GENRE=%s' % (track['genre']),
-                         '-T', 'TRACKNUMBER=%d' % linear_num],
-                        stdin=rip_fd, stdout=subprocess.PIPE)
-                if rip_proc:
-                    rip_proc.stdout.close()
-                encode_proc.communicate()
-                if rip_proc and rip_proc.wait() != 0:
-                    raise Exception('Abnormal cdparanoia termination')
-                if encode_proc.returncode != 0:
-                    raise Exception('Abnormal flac termination')
-
-                if config.rip_bin:
-                    rip_fd.close()
-                    os.remove(scratch_wav)
-            except (Exception, KeyboardInterrupt):
-                if encode_proc is not None:
-                    encode_proc.terminate()
-                if rip_proc is not None:
-                    rip_proc.terminate()
-                if os.path.exists(output_file):
-                    os.remove(output_file)
-                raise
-            linear_num += 1
-
-        platform.eject_disc()
-
-
-# TODO: This is so sad.
-def load_eagerly_initialized_modules():
-    global config, platform
-    from discjockey import config, platform
-
-
-def rename():
-    load_eagerly_initialized_modules()
-    # HACK HACK HACK
-    config.rename = True
-    main()
-
-
-def rip():
-    load_eagerly_initialized_modules()
-    main()
-
-
-def main():
-    # TODO(jleen): Is it worth dispatching to wrip automatically?
-    if platform.CYGWIN:
-        raise Exception('Please use wrip instead')
-    platform.prevent_sleep()
-
-    album_path = config.args[0]
-    filename = os.path.join(platform.catalog_path, album_path)
-    master_name = os.path.split(filename)[1]
-    f = open(filename, 'r', encoding='UTF-8')
-    track_list = f.readlines()
-    f.close()
-    playlists = make_playlists(master_name, track_list, album_path,
-                               config.extension)
-
-    if not config.rename:
-        assert_first_disc_length(playlists[0]['tracks'])
-    if config.create_playlists:
-        write_playlists(playlists,
-                        os.path.join(platform.music_path, album_path),
-                        rename=config.rename)
-
-    if config.rename:
-        rename_files(playlists[0]['tracks'], album_path,
-                     config.extension)
-    elif config.rip:
-        rip_and_encode(playlists[0]['tracks'], album_path)

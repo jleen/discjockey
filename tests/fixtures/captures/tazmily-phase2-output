@@ -1,0 +1,111 @@
+❯ cat ~/.config/discjockey/config.toml 
+[bat warning]: Unknown theme 'Catppuccin Frappe', using default.
+# Migrated from /home/jleen/.djrc
+
+[paths]
+music = "/onett/conservatory"
+catalog = "/onett/dakota/dj/catalog"
+
+~/src/discjockey-overhaul overhaul
+❯ uv run dj doctor                    
+discjockey doctor (Linux aarch64, Python 3.13.5)
+
+Config
+  ✓ config file: /home/jleen/.config/discjockey/config.toml
+
+Paths
+  ✓ paths.music: /onett/conservatory
+  ✓ paths.catalog: /onett/dakota/dj/catalog
+  ✓ paths.staging: /home/jleen/.local/share/discjockey/staging (2.3 GB free)
+
+Ripping tools
+  ✓ ripper: /usr/bin/cdparanoia (cdparanoia III release 10.2 (September 11, 2008))
+  ✓ flac: /usr/bin/flac (flac 1.5.0)
+  ✓ eject: /usr/bin/eject
+  ✓ systemd-inhibit: /usr/bin/systemd-inhibit (prevents sleep during rips)
+
+Drive
+  ✓ device: /dev/cdrom (no disc)
+
+Transcode tools (informational)
+  · flac: /usr/bin/flac
+  · metaflac: /usr/bin/metaflac
+  · oggenc: not found on PATH
+  · oggdec: not found on PATH
+  · ogginfo: not found on PATH
+  · file: /usr/bin/file
+
+0 problem(s), 0 warning(s).
+
+~/src/discjockey-overhaul overhaul
+❯ 
+
+~/src/discjockey-overhaul overhaul
+❯ uv run dj stage 
+Disc Nq9LsG2KBN6EZ6dYygvaGvso7uY-  19 tracks, 73:33
+Staging in /home/jleen/.local/share/discjockey/staging/Nq9LsG2KBN6EZ6dYygvaGvso7uY-
+Ripping 19 tracks (73:32 of 73:32).
+
+Track  1 ████████████████████████ 100%   3.8×  
+✓ Track  1  1:26
+Track  2 ████████████████████████ 100%   5.1×  
+✓ Track  2  1:18
+Track  3 ███████░░░░░░░░░░░░░░░░░  30%   5.3×  ^C
+
+Paused during track 3. 2 of 19 tracks are staged in /home/jleen/.local/share/discjockey/staging/Nq9LsG2KBN6EZ6dYygvaGvso7uY-.
+Run `dj stage` again with the same disc to continue where you left off.
+
+~/src/discjockey-overhaul overhaul
+❯ uv run dj status
+Staged discs in /home/jleen/.local/share/discjockey/staging:
+  Nq9LsG2KBN6EZ6dYygvaGvso7uY-  2/19 tracks  73:33  started 2026-12-03 09:21
+
+~/src/discjockey-overhaul overhaul
+❯ uv run dj stage 
+Disc Nq9LsG2KBN6EZ6dYygvaGvso7uY-  19 tracks, 73:33
+Staging in /home/jleen/.local/share/discjockey/staging/Nq9LsG2KBN6EZ6dYygvaGvso7uY-
+2 of 19 tracks already staged; resuming.
+Ripping 17 tracks (70:47 of 73:32).
+
+Track  3 ████████████████████████ 100%   4.8×  
+✓ Track  3  5:12
+Track  4 ████████████████████████ 100%   4.8×  
+✓ Track  4  4:30
+Track  5 ████████████████████████ 100%   5.9×  
+✓ Track  5  3:03
+Track  6 ████████████████████████ 100%   6.1×  
+✓ Track  6  4:59
+Track  7 ████████████████████████ 100%   6.3×  
+✓ Track  7  3:00
+Track  8 ████████████████████████ 100%   7.0×  
+✓ Track  8  4:25
+Track  9 ████████████████████████ 100%   7.1×  
+✓ Track  9  3:05
+Track 10 ████████████████████████ 100%   7.8×  
+✓ Track 10  3:35
+Track 11 ████████████████████████ 100%   5.8×  
+✓ Track 11  6:43
+Track 12 ████████████████████████ 100%   6.0×  
+✓ Track 12  5:22
+Track 13 ████████████████████████ 100%   8.1×  
+✓ Track 13  2:37
+Track 14 ████████████████████████ 100%   6.8×  
+✓ Track 14  4:53
+Track 15 ████████████████████████ 100%   8.1×  
+✓ Track 15  3:32
+Track 16 ████████████████████████ 100%   9.7×  
+✓ Track 16  4:42
+Track 17 ████████████████████████ 100%   8.7×  
+✓ Track 17  4:07
+Track 18 ████████████████████████ 100%   8.7×  
+✓ Track 18  2:33
+Track 19 ████████████████████████ 100%   8.3×  102 repairs
+✓ Track 19  4:20  (102 repairs)
+
+Summary: 19 ok
+All tracks staged.
+
+~/src/discjockey-overhaul overhaul
+❯ uv run dj status
+Staged discs in /home/jleen/.local/share/discjockey/staging:
+  Nq9LsG2KBN6EZ6dYygvaGvso7uY-  19/19 tracks  73:33  started 2026-12-03 09:21

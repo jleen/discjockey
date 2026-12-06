@@ -1,0 +1,141 @@
+{
+  "first_pass_stdout": [
+    "Transcoding Classical/Bach/Goldberg Variations/1 Aria.flac",
+    "Transcoding Classical/Bach/Goldberg Variations/2 Variatio 1.flac",
+    "Transcoding Rock/Various/Mixed Bag/1 Lossless.flac"
+  ],
+  "ogg_cache": {
+    "Classical/Bach/Goldberg Variations/.nanobit": {
+      "hardlink": "music/Classical/Bach/Goldberg Variations/.nanobit"
+    },
+    "Classical/Bach/Goldberg Variations/0 Goldberg Variations.m3u": {
+      "m3u": [
+        "1 Aria.ogg",
+        "2 Variatio 1.ogg"
+      ]
+    },
+    "Classical/Bach/Goldberg Variations/1 Aria.ogg": {
+      "ogg": {
+        "channels": 1,
+        "rate": 44100,
+        "tags": {
+          "album": [
+            "Goldberg Variations"
+          ],
+          "artist": [
+            "Bach"
+          ],
+          "genre": [
+            "Classical"
+          ],
+          "title": [
+            "Aria"
+          ],
+          "tracknumber": [
+            "1"
+          ]
+        }
+      }
+    },
+    "Classical/Bach/Goldberg Variations/2 Variatio 1.ogg": {
+      "ogg": {
+        "channels": 2,
+        "rate": 44100,
+        "tags": {
+          "album": [
+            "Goldberg Variations"
+          ],
+          "artist": [
+            "Bach"
+          ],
+          "genre": [
+            "Classical"
+          ],
+          "title": [
+            "Variatio 1"
+          ],
+          "tracknumber": [
+            "2"
+          ]
+        }
+      }
+    },
+    "Playlists/Favorites.m3u": {
+      "m3u": [
+        "../Classical/Bach/Goldberg Variations/1 Aria.ogg",
+        "../Rock/Sigur Rós/Ágætis byrjun/01 Svefn-g-englar.ogg"
+      ]
+    },
+    "Rock/Sigur Rós/Ágætis byrjun/0 Ágætis byrjun.m3u": {
+      "m3u": [
+        "01 Svefn-g-englar.ogg",
+        "02 Starálfur.mp3"
+      ]
+    },
+    "Rock/Sigur Rós/Ágætis byrjun/01 Svefn-g-englar.ogg": {
+      "hardlink": "music/Rock/Sigur Rós/Ágætis byrjun/01 Svefn-g-englar.ogg"
+    },
+    "Rock/Sigur Rós/Ágætis byrjun/02 Starálfur.mp3": {
+      "hardlink": "music/Rock/Sigur Rós/Ágætis byrjun/02 Starálfur.mp3"
+    },
+    "Rock/Various/Mixed Bag/.mareep": {
+      "hardlink": "music/Rock/Various/Mixed Bag/.mareep"
+    },
+    "Rock/Various/Mixed Bag/0 Mixed Bag.m3u": {
+      "m3u": [
+        "1 Lossless.ogg",
+        "2 Lossy.m4a"
+      ]
+    },
+    "Rock/Various/Mixed Bag/1 Lossless.ogg": {
+      "ogg": {
+        "channels": 2,
+        "rate": 44100,
+        "tags": {
+          "album": [
+            "Mixed Bag"
+          ],
+          "artist": [
+            "Various"
+          ],
+          "genre": [
+            "Rock"
+          ],
+          "title": [
+            "Lossless"
+          ],
+          "tracknumber": [
+            "1"
+          ]
+        }
+      }
+    },
+    "Rock/Various/Mixed Bag/2 Lossy.m4a": {
+      "hardlink": "music/Rock/Various/Mixed Bag/2 Lossy.m4a"
+    }
+  },
+  "sigil_caches": {
+    "mareep": {
+      "Rock/Various/Mixed Bag/0 Mixed Bag.m3u": {
+        "hardlink": "ogg/Rock/Various/Mixed Bag/0 Mixed Bag.m3u"
+      },
+      "Rock/Various/Mixed Bag/1 Lossless.ogg": {
+        "hardlink": "ogg/Rock/Various/Mixed Bag/1 Lossless.ogg"
+      },
+      "Rock/Various/Mixed Bag/2 Lossy.m4a": {
+        "hardlink": "ogg/Rock/Various/Mixed Bag/2 Lossy.m4a"
+      }
+    },
+    "nanobit": {
+      "Classical/Bach/Goldberg Variations/0 Goldberg Variations.m3u": {
+        "hardlink": "ogg/Classical/Bach/Goldberg Variations/0 Goldberg Variations.m3u"
+      },
+      "Classical/Bach/Goldberg Variations/1 Aria.ogg": {
+        "hardlink": "ogg/Classical/Bach/Goldberg Variations/1 Aria.ogg"
+      },
+      "Classical/Bach/Goldberg Variations/2 Variatio 1.ogg": {
+        "hardlink": "ogg/Classical/Bach/Goldberg Variations/2 Variatio 1.ogg"
+      }
+    }
+  }
+}
